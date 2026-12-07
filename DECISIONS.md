@@ -63,3 +63,6 @@
 | 59 | Ekspor CSV lewat `/api/laporan/[jenis]` dengan BOM UTF-8 dan angka mentah (bukan teks berformat Rupiah); peran dicek ulang di route | Mudah dibuka di Excel dan bisa dihitung. |
 | 60 | Biaya: owner dan keuangan boleh mencatat dan membatalkan, admin hanya melihat; bukti foto/PDF maks 5 MB di bucket privat `bukti`, dilihat lewat tautan bertanda tangan 5 menit. Biaya tidak dihapus, hanya dibatalkan dengan alasan | Mengikuti matriks hak di PROMPT.md dan RLS. |
 | 61 | Beranda menampilkan angka sesuai peran: omzet hanya untuk owner/admin/keuangan; gudang tanpa omzet/piutang; sales hanya order dan piutang pelanggannya (lewat RLS) | PROMPT.md: gudang tidak melihat laba. |
+| 62 | Alur E2E berlogin diuji terhadap tiruan Supabase lokal (`scripts/uji-lokal`) yang menjalankan RLS asli di Postgres, karena sandbox tidak bisa menjangkau Supabase dan akun uji tidak dibuat di produksi | Memberi bukti alur penuh tanpa menyentuh data nyata. |
+| 63 | Service worker memakai `skipWaiting: true` agar versi baru aktif sendiri tanpa tombol; halaman memakai NetworkFirst | Pengguna tidak perlu menutup-buka aplikasi untuk mendapat pembaruan. |
+| 64 | Logo dibuat sendiri (kepingan salju bergaris, `public/logo.svg`) dan ikon PWA dihasilkan dari logo itu | Permintaan pemilik: logo acak dari saya. Bisa diganti dengan menaruh `public/logo.svg` lalu `pnpm icons`. |

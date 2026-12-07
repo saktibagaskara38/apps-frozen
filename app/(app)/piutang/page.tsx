@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { KeadaanKosong, Lencana } from "@/components/ui/kartu";
 import { ambilSesi } from "@/lib/auth/sesi";
 import { formatRupiah } from "@/lib/format";
@@ -7,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata = { title: "Piutang" };
 
 export default async function Piutang() {
-  await ambilSesi();
+  if ((await ambilSesi()).peran === "gudang") notFound();
   const supabase = await createClient();
   const { data } = await supabase.from("v_receivable_aging").select("*").order("terlambat_maks", { ascending: false });
   const baris = data ?? [];

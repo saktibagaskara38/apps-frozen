@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Plus } from "lucide-react";
 import { KeadaanKosong, Lencana } from "@/components/ui/kartu";
 import { ambilSesi } from "@/lib/auth/sesi";
@@ -11,6 +12,7 @@ export const metadata = { title: "Pembelian" };
 export default async function Pembelian({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const { t = "po" } = await searchParams;
   const sesi = await ambilSesi();
+  if (sesi.peran === "sales") notFound();
   const admin = sesi.peran === "owner" || sesi.peran === "admin";
   const supabase = await createClient();
   const tab = t === "terima" ? "terima" : "po";
