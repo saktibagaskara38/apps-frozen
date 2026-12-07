@@ -53,7 +53,7 @@ export default async function DaftarProduk({ searchParams }: { searchParams: Pro
             <li key={p.id}>
               <Link href={`/produk/${p.id}`} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 hover:bg-bg">
                 <span className="min-w-0 flex-1 basis-48">
-                  <span className="block truncate font-medium">{p.nama}</span>
+                  <span className="block break-words font-medium">{p.nama}</span>
                   <span className="block text-xs text-muted">{p.sku} · {p.categories?.nama ?? "Tanpa kategori"}</span>
                 </span>
                 <span className="text-sm text-muted">{p.tracking === "catch_weight" ? "Berat variabel" : "Berat tetap"} · per {SATUAN[p.pricing_unit]}</span>

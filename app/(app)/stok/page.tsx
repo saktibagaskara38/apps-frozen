@@ -34,7 +34,7 @@ export default async function Stok({ searchParams }: { searchParams: Promise<{ q
           {baris.map((r) => (
             <li key={r.product_id}>
               <Link href={`/stok/${r.product_id}`} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 hover:bg-bg">
-                <span className="min-w-0 flex-1 basis-48"><span className="block truncate font-medium">{r.produk}</span><span className="text-xs text-muted">{r.sku}</span></span>
+                <span className="min-w-0 flex-1 basis-48"><span className="block break-words font-medium">{r.produk}</span><span className="text-xs text-muted">{r.sku}</span></span>
                 <span className="text-sm tabular-nums">{teksStok(r.tracking ?? "fixed", r.saldo_dasar ?? 0, r.saldo_berat_gram ?? 0)}</span>
                 {(r.batch_merah ?? 0) > 0 && <Lencana nada="crit">{r.batch_merah} batch hampir kedaluwarsa</Lencana>}
                 {(r.batch_kuning ?? 0) > 0 && <Lencana nada="warn">{r.batch_kuning} batch segera jual</Lencana>}

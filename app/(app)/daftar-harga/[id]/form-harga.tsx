@@ -22,7 +22,7 @@ export function FormHarga({ daftarId, baris, bolehUbah }: { daftarId: string; ba
           <ul className="divide-y divide-line">
             {baris.map((b) => (
               <li key={b.id} className="flex flex-wrap items-end gap-3 px-4 py-3">
-                <span className="min-w-0 flex-1 basis-48"><span className="block truncate font-medium">{b.nama}</span><span className="text-xs text-muted">{b.sku} · per {b.satuan}</span></span>
+                <span className="min-w-0 flex-1 basis-48"><span className="block break-words font-medium">{b.nama}</span><span className="text-xs text-muted">{b.sku} · per {b.satuan}</span></span>
                 <Isian id={`h_${b.id}`} label="Harga (Rp)" error={s.errors?.[`h_${b.id}`]} className="w-40">
                   {(a) => <input {...a} name={`h_${b.id}`} type="number" inputMode="numeric" min={0} defaultValue={b.harga ?? ""} placeholder="Belum ada" className={kelasIsian} />}
                 </Isian>

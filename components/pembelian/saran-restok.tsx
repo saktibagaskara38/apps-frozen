@@ -23,7 +23,7 @@ function Kelompok({ g, pemasok, satuan }: { g: SaranPemasok; pemasok: Array<{ id
       <ul className="space-y-1.5 text-sm">
         {g.baris.map((b) => (
           <li key={b.product_id} className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <span className="min-w-0 truncate">{b.produk}</span>
+            <span className="min-w-0 break-words">{b.produk}</span>
             <span className="tabular-nums text-muted">stok {b.saldo} / min {b.min} → pesan <b className="text-ink">{b.qty} {satuan[b.product_id] ?? "pack"}</b></span>
           </li>
         ))}

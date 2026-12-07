@@ -74,7 +74,7 @@ export function ImporCsv({ judulTemplat, templat, kolomWajib, aksi, kembali }: {
                   return (
                     <tr key={h.no}>
                       <td className="px-3 py-2 tabular-nums">{h.no}</td>
-                      <td className="max-w-64 truncate px-3 py-2">{Object.values(b?.nilai ?? {}).slice(0, 2).join(" · ")}</td>
+                      <td className="max-w-64 break-words px-3 py-2">{Object.values(b?.nilai ?? {}).slice(0, 2).join(" · ")}</td>
                       <td className="px-3 py-2">{h.ok ? <Lencana nada="ok">{h.pesan}</Lencana> : <Lencana nada="crit">{h.pesan}</Lencana>}</td>
                     </tr>
                   );

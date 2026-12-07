@@ -40,7 +40,7 @@ export default async function DaftarPelanggan({ searchParams }: { searchParams: 
           {data.map((c) => (
             <li key={c.id}>
               <Link href={`/pelanggan/${c.id}`} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 hover:bg-bg">
-                <span className="min-w-0 flex-1 basis-48"><span className="block truncate font-medium">{c.nama}</span>
+                <span className="min-w-0 flex-1 basis-48"><span className="block break-words font-medium">{c.nama}</span>
                   <span className="block text-xs capitalize text-muted">{c.tipe} · {c.price_lists?.nama ?? "Tanpa daftar harga"}</span></span>
                 <span className="text-sm text-muted">Tempo {c.tempo_hari} hari · limit {formatRupiah(c.limit_kredit)}</span>
                 {!c.wa_nomor && <Lencana nada="info">Tanpa WhatsApp</Lencana>}

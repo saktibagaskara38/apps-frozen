@@ -9,12 +9,12 @@ import { NAMA_PERAN, PERAN, type Peran } from "@/lib/auth/peran";
 export function PenukarPeran({ aktif }: { aktif: Peran }) {
   const [sibuk, mulai] = useTransition();
   return (
-    <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm hover:border-accent">
-      <Eye size={16} strokeWidth={1.75} aria-hidden className="shrink-0 text-muted" />
+    <label className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 text-sm hover:border-accent sm:gap-2 sm:px-3">
+      <Eye size={16} strokeWidth={1.75} aria-hidden className="hidden shrink-0 text-muted min-[400px]:block" />
       <span className="sr-only md:not-sr-only md:text-muted">Lihat sebagai</span>
       <select value={aktif} disabled={sibuk} onChange={(e) => mulai(() => gantiTampilan(e.target.value === "owner" ? "" : e.target.value))}
-        className="min-h-9 max-w-28 bg-transparent font-semibold text-ink focus:outline-none sm:max-w-none">
-        {PERAN.map((p) => <option key={p} value={p}>{p === "owner" ? "Owner (akun saya)" : NAMA_PERAN[p]}</option>)}
+        className="min-h-9 w-auto bg-transparent font-semibold text-ink focus:outline-none">
+        {PERAN.map((p) => <option key={p} value={p}>{p === "owner" ? "Owner (saya)" : NAMA_PERAN[p]}</option>)}
       </select>
     </label>
   );

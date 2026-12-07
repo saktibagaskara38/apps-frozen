@@ -76,7 +76,7 @@ export default async function RincianStok({ params }: { params: Promise<{ id: st
                     <td className="whitespace-nowrap px-3 py-2">{formatTanggal(m.created_at)}</td><td className="px-3 py-2">{JENIS[m.jenis] ?? m.jenis}</td>
                     <td className="px-3 py-2">{m.batches?.nomor_batch}</td><td className="px-3 py-2">{m.locations?.kode}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{m.qty_dasar > 0 ? "+" : ""}{m.qty_dasar}{kw && m.berat_gram !== 0 && ` (${m.berat_gram > 0 ? "+" : ""}${(m.berat_gram / 1000).toFixed(2)} kg)`}</td>
-                    <td className="max-w-56 truncate px-3 py-2 text-muted">{m.catatan}</td>
+                    <td className="max-w-56 break-words px-3 py-2 text-muted">{m.catatan}</td>
                   </tr>
                 ))}
               </tbody>

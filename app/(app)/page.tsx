@@ -146,7 +146,7 @@ export default async function Beranda() {
                 {batch.data.map((b) => { const l = LEVEL_UMUR[b.level_umur ?? ""]; return (
                   <li key={`${b.produk}-${b.nomor_batch}`}>
                     <Link href="/stok?f=umur" className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5 rounded-xl px-2 py-2.5 hover:bg-hover">
-                      <span className="min-w-0"><span className="block truncate text-sm font-semibold">{b.produk}</span><span className="block text-xs text-muted">Batch {b.nomor_batch} · {formatTanggal(b.tgl_kedaluwarsa ?? "")} ({b.sisa_hari} hari)</span></span>
+                      <span className="min-w-0"><span className="block break-words text-sm font-semibold">{b.produk}</span><span className="block text-xs text-muted">Batch {b.nomor_batch} · {formatTanggal(b.tgl_kedaluwarsa ?? "")} ({b.sisa_hari} hari)</span></span>
                       {l && <Lencana nada={l.nada}>{l.label}</Lencana>}
                     </Link>
                   </li>); })}

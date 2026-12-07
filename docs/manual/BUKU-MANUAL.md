@@ -238,13 +238,13 @@ Owner dapat berpindah ke tampilan peran lain **tanpa login ke akun peran tersebu
 
 **Cara memakai**
 
-1. Di bagian atas layar ada pilihan **Lihat sebagai** (default **Owner (akun saya)**).
+1. Di bagian atas layar ada pilihan **Lihat sebagai** (default **Owner (saya)**).
 
    ![Pilihan Lihat sebagai](img/20-penukar-peran.png)
 
 2. Pilih **Admin**, **Keuangan**, **Gudang**, atau **Sales**.
 3. Aplikasi memuat ulang. Muncul **pita kuning** di atas layar: *Mode lihat sebagai … Akun Anda tetap Owner.* Menu dan data kini mengikuti peran yang dipilih.
-4. Untuk kembali, pilih **Owner (akun saya)** atau tekan **Kembali ke Owner** di pita kuning.
+4. Untuk kembali, pilih **Owner (saya)** atau tekan **Kembali ke Owner** di pita kuning.
 
 | Lihat sebagai Sales | Lihat sebagai Gudang |
 |---|---|
