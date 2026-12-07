@@ -17,6 +17,10 @@ jobs:
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://contoh.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: kunci-contoh-untuk-uji
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
   database:
     runs-on: ubuntu-latest
     services:
