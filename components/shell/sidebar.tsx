@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { simpanNilaiLokal, useNilaiLokal } from "@/lib/hooks/penyimpanan";
-import { KeyRound, LogOut, PanelLeftClose, PanelLeftOpen, Snowflake } from "lucide-react";
+import { KeyRound, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Logo } from "@/components/ui/logo";
 import { keluar } from "@/lib/auth/aksi";
 import type { ItemNav } from "@/lib/auth/peran";
 import { NAMA_PERAN, type Peran } from "@/lib/auth/peran";
@@ -33,7 +34,7 @@ export function Sidebar({ items, nama, peran, namaUsaha }: { items: ItemNav[]; n
   return (
     <aside aria-label="Menu utama" className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface sm:flex", sempit)}>
       <div className="flex h-14 items-center gap-2 border-b border-line px-4">
-        <Snowflake size={22} strokeWidth={1.75} aria-hidden className="shrink-0 text-accent" />
+        <Logo size={26} className="shrink-0 text-accent" />
         <span className={cn("truncate text-sm font-semibold", tampilLabel)}>{namaUsaha}</span>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto p-2">

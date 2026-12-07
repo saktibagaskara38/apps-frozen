@@ -1,4 +1,4 @@
-import { Snowflake } from "lucide-react";
+import { Logo } from "@/components/ui/logo";
 import { createClient } from "@/lib/supabase/server";
 import { tujuanAman } from "@/lib/auth/tujuan";
 import { FormMasuk } from "./form-masuk";
@@ -13,7 +13,7 @@ export default async function Masuk({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3 text-accent">
-        <Snowflake size={32} strokeWidth={1.75} aria-hidden />
+        <Logo size={36} />
         <span className="text-xl font-semibold text-ink">{data?.nama_usaha ?? "Distribusi"}</span>
       </div>
       <div>
