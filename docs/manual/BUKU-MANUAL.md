@@ -608,6 +608,12 @@ Aplikasi bisa dipasang agar tampil layaknya aplikasi (ikon sendiri, layar penuh)
 - **Komputer (Chrome/Edge):** klik ikon instal di bilah alamat.
 - **iPhone/iPad (Safari):** tombol **Bagikan** → **Tambahkan ke Layar Utama**.
 
+**Ajakan pasang di Beranda owner.** Saat owner membuka Beranda di browser (belum terpasang), muncul kartu **Pasang aplikasi di … Anda**. Aplikasi mengenali perangkat: iPhone/iPad, Android, atau komputer. Tombol **Lihat caranya** menampilkan langkah yang sesuai; di Android/Chrome yang mendukung, ada juga tombol **Pasang sekarang** sekali ketuk. Kartu hilang sendiri setelah aplikasi terpasang, atau tutup dengan tombol X.
+
+| iPhone/iPad | Android |
+|---|---|
+| ![](img/34-ajakan-pasang-ios.png) | ![](img/34-ajakan-pasang-android.png) |
+
 Bila tidak ada sambungan internet, aplikasi menampilkan halaman **offline**. Transaksi tetap membutuhkan internet karena data disimpan di server.
 
 ---

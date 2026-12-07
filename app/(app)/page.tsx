@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChartColumn, ClipboardList, Receipt, Snowflake, TrendingUp, TriangleAlert } from "lucide-react";
+import { AjakanPasang } from "@/components/pwa/ajakan-pasang";
 import { KartuKpi, PanelBeranda, type NadaKpi } from "@/components/beranda/kpi";
 import { IkonNavigasi } from "@/components/shell/ikon-nav";
 import { Donat, GrafikArea, WARNA_LEGENDA } from "@/components/ui/grafik";
@@ -91,6 +92,8 @@ export default async function Beranda() {
         <h2 className="text-2xl font-bold tracking-tight">Halo, {sesi.nama}</h2>
         <p className="text-muted">Masuk sebagai {NAMA_PERAN[sesi.peran]}.</p>
       </section>
+
+      {sesi.peranAsli === "owner" && <AjakanPasang />}
 
       <section aria-label="Ringkasan"><ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">{kartu.map((k, i) => <li key={i} className="min-w-0">{k}</li>)}</ul></section>
 
