@@ -21,7 +21,7 @@ Fase 0–8 dari `PROMPT.md`: fondasi PWA, skema database + RLS + fungsi transaks
 - Lighthouse halaman Masuk (profil HP, server lokal): Accessibility 100, Best Practices 100, Performance 87 — lambat karena sandbox tidak bisa menjangkau Supabase (waktu respons dokumen 7 dtk); **jalankan ulang di URL produksi**.
 
 ## Yang BELUM dikerjakan / belum terbukti
-- **Alur E2E dengan login belum pernah dijalankan** (tidak ada akun uji; pembuatan akun uji di produksi tidak dilakukan). Berkas `tests/e2e/alur.spec.ts` sudah ada, aktif bila `E2E_EMAIL` dan `E2E_SANDI` diisi. Halaman Fase 3–8 yang butuh login belum dilihat mata manusia: **harap diklik-klik dan laporkan bug**.
+- Alur E2E dengan login dijalankan terhadap **tiruan Supabase lokal** (`scripts/uji-lokal`: Auth + PostgREST tiruan di atas Postgres asli dengan RLS aktif), bukan terhadap produksi. Alurnya: produk → pemasok/harga/pelanggan → terima barang → order → picking → faktur + PDF → pembayaran sebagian → pengingat WA → kuitansi → retur → biaya → 7 laporan → beranda: 7 uji lulus. Beda tiruan dengan Supabase asli (misalnya Storage, Edge Function pengguna) tetap mungkin ada; pengelolaan pengguna dan unggah bukti biaya belum teruji.
 - Uji pemasangan PWA di Android, desktop, iOS: belum (butuh perangkat). Lihat daftar periksa di bawah.
 - Lighthouse untuk beranda/stok/picking (butuh login), uji asap produksi penuh.
 - PDF credit note (nomor sudah ada pada retur), pemindaian barcode, dll. ada di `BACKLOG.md`.

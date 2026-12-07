@@ -13,6 +13,7 @@ export const metadata = { title: "Piutang pelanggan" };
 export default async function PiutangPelanggan({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const sesi = await ambilSesi();
+  if (sesi.peran === "gudang") notFound();
   const keu = ["owner", "admin", "keuangan"].includes(sesi.peran);
   const supabase = await createClient();
   const [{ data: c }, { data: faktur }, { data: bayar }, { data: lebih }, { data: tpl }, konteks] = await Promise.all([

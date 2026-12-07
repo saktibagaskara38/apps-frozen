@@ -35,3 +35,12 @@ pnpm dev
 ## Keamanan
 
 Tidak ada rahasia di repositori. Kunci service role hanya ada di Edge Function Supabase. Akses data dijaga RLS per peran; harga beli dan HPP hanya terbaca owner, admin, dan keuangan.
+
+## Uji alur lengkap dengan login (lokal)
+
+```bash
+scripts/uji-lokal/siapkan-db.sh                       # database frozen_uji + akun uji (owner/gudang/sales@uji.test)
+node scripts/uji-lokal/server.mjs &                   # tiruan Supabase di :54321
+NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=x pnpm build && pnpm start &
+E2E_LOKAL=1 pnpm exec playwright test --project=desktop tests/e2e/alur-lokal.spec.ts
+```
