@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { perkiraanBeratGram, skemaOrder, skemaPicking } from "@/lib/validasi/penjualan";
+
+const id = "3f2c1b9e-6a47-4d2a-9c11-0e5d8f7a1b22";
+const id2 = "4f2c1b9e-6a47-4d2a-9c11-0e5d8f7a1b22";
+
+describe("validasi order", () => {
+  it("menerima order sah", () => {
+    const r = skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", catatan: "", items: [{ product_id: id, qty: "3", berat_kg_text: "" }] });
+    expect(r.success).toBe(true);
+    if (r.success) { expect(r.data.items[0]?.qty).toBe(3); expect(r.data.catatan).toBeNull(); }
+  });
+  it("menolak order tanpa barang, jumlah nol, dan produk dobel", () => {
+    expect(skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [] }).success).toBe(false);
+    expect(skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, qty: "0" }] }).success).toBe(false);
+    const dobel = skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, qty: 1 }, { product_id: id, qty: 2 }] });
+    expect(dobel.success).toBe(false);
+  });
+  it("menolak pelanggan kosong", () => {
+    expect(skemaOrder.safeParse({ customer_id: "", tgl: "2026-12-07", items: [{ product_id: id, qty: 1 }] }).success).toBe(false);
+  });
+});
+
+describe("perkiraan berat", () => {
+  it("kosong berarti null, koma dibaca desimal", () => {
+    expect(perkiraanBeratGram("")).toEqual({ gram: null, galat: null });
+    expect(perkiraanBeratGram("25,5")).toEqual({ gram: 25500, galat: null });
+  });
+  it("menolak lebih dari satu angka dan teks bukan angka", () => {
+    expect(perkiraanBeratGram("10 12").galat).not.toBeNull();
+    expect(perkiraanBeratGram("abc").galat).not.toBeNull();
+  });
+});
+
+describe("validasi picking", () => {
+  it("menolak daftar kosong, menerima pick sah", () => {
+    expect(skemaPicking.safeParse({ order_id: id, picks: [] }).success).toBe(false);
+    expect(skemaPicking.safeParse({ order_id: id, picks: [{ order_item_id: id2, batch_id: id, qty_dasar: "2" }] }).success).toBe(true);
+  });
+});

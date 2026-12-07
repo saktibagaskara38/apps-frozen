@@ -1,0 +1,50 @@
+import { z } from "zod";
+import { bacaBeratKg } from "@/lib/format/berat";
+
+const uuid = (pesan: string) => z.string().uuid(pesan);
+const angkaBulat = (label: string, min: number, maks = 1_000_000) =>
+  z.coerce.number({ error: `${label} harus berupa angka` }).int(`${label} harus bilangan bulat`).min(min, `${label} minimal ${min}`).max(maks, `${label} terlalu besar`);
+const teksOpsi = (maks: number) => z.string().trim().max(maks, `Maksimal ${maks} karakter`).transform((v) => (v === "" ? null : v)).nullish();
+
+export const skemaItemOrder = z.object({
+  product_id: uuid("Pilih produk"),
+  qty: angkaBulat("Jumlah", 1),
+  berat_kg_text: z.string().max(20).default(""),
+});
+
+export const skemaOrder = z.object({
+  customer_id: uuid("Pilih pelanggan"),
+  tgl: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid"),
+  catatan: teksOpsi(500),
+  items: z.array(skemaItemOrder).min(1, "Tambahkan minimal satu produk").max(100, "Maksimal 100 baris"),
+}).superRefine((v, ctx) => {
+  const lihat = new Set<string>();
+  v.items.forEach((it, i) => {
+    if (lihat.has(it.product_id)) ctx.addIssue({ code: "custom", path: ["items", i, "product_id"], message: "Produk ini sudah ada di daftar" });
+    lihat.add(it.product_id);
+  });
+});
+export type InputOrder = z.infer<typeof skemaOrder>;
+
+/** Perkiraan berat total (kg) -> gram, atau null bila kosong. */
+export function perkiraanBeratGram(teks: string): { gram: number | null; galat: string | null } {
+  if (teks.trim() === "") return { gram: null, galat: null };
+  const b = bacaBeratKg(teks);
+  if (b.galat) return { gram: null, galat: b.galat };
+  if (b.gram.length !== 1) return { gram: null, galat: "Isi satu angka berat total, contoh 25,5" };
+  return { gram: b.gram[0]!, galat: null };
+}
+
+export const skemaPick = z.object({
+  order_item_id: uuid("Baris order tidak valid"),
+  batch_id: uuid("Pilih batch"),
+  location_id: z.string().uuid().nullish(),
+  carton_id: z.string().uuid().nullish(),
+  qty_dasar: z.coerce.number().int().min(1, "Jumlah minimal 1").max(1_000_000),
+  berat_text: z.string().max(20).default(""),
+  alasan_ganti_batch: z.string().trim().max(300).default(""),
+});
+export const skemaPicking = z.object({
+  order_id: uuid("Order tidak valid"),
+  picks: z.array(skemaPick).min(1, "Belum ada barang yang dipilih").max(500),
+});

@@ -18,3 +18,12 @@ export function teksStok(tracking: string, qty: number, beratGram: number): stri
   if (tracking === "catch_weight") return `${n} karton · ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(beratGram / 1000)} kg`;
   return `${n} pack`;
 }
+
+export const STATUS_ORDER: Record<string, { label: string; nada: Nada }> = {
+  draft: { label: "Draft", nada: "info" }, menunggu_persetujuan: { label: "Menunggu persetujuan", nada: "warn" },
+  disetujui: { label: "Siap di-picking", nada: "info" }, dipick: { label: "Sudah di-picking", nada: "info" },
+  selesai: { label: "Selesai", nada: "ok" }, batal: { label: "Batal", nada: "crit" },
+};
+export const STATUS_FAKTUR: Record<string, { label: string; nada: Nada }> = {
+  terbit: { label: "Terbit", nada: "info" }, lunas: { label: "Lunas", nada: "ok" }, batal: { label: "Batal", nada: "crit" }, draft: { label: "Draft", nada: "info" },
+};
