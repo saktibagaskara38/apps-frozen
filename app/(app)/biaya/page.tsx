@@ -41,8 +41,8 @@ export default async function Biaya({ searchParams }: { searchParams: Promise<{ 
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-semibold">Biaya</h1>
-        <form role="search" className="flex items-end gap-2">
-          <label className="space-y-1 text-sm font-medium">Bulan<input type="month" name="bulan" defaultValue={bulan} className="block min-h-11 rounded-md border border-line bg-surface px-3 text-base" /></label>
+        <form role="search" className="flex w-full items-end gap-2 sm:w-auto">
+          <label className="min-w-0 flex-1 space-y-1 text-sm font-medium sm:flex-none">Bulan<input type="month" name="bulan" defaultValue={bulan} className="block min-h-11 w-full min-w-44 rounded-md border border-line bg-surface px-3 text-base" /></label>
           <button className="min-h-11 rounded-md border border-line bg-surface px-4 text-sm font-medium">Tampilkan</button>
         </form>
       </div>

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { InputTeks, Isian, kelasIsian } from "@/components/ui/isian";
+import { PilihBerkas } from "@/components/ui/berkas";
 import { Kartu, Pesan } from "@/components/ui/kartu";
 import { Tombol } from "@/components/ui/tombol";
 import type { Status } from "@/lib/aksi/util";
@@ -21,7 +22,7 @@ export function FormBiaya({ kategori, hariIni }: { kategori: Array<{ id: string;
           <InputTeks id="jumlah" name="jumlah" type="number" inputMode="numeric" label="Jumlah (Rp)" error={e.jumlah} />
           <InputTeks id="catatan" name="catatan" label="Catatan" error={e.catatan} />
         </div>
-        <InputTeks id="bukti" name="bukti" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" label="Foto atau PDF bukti (opsional, maks 5 MB)" error={e.bukti} />
+        <Isian id="bukti" label="Foto atau PDF bukti (opsional, maks 5 MB)" error={e.bukti}>{(a) => <PilihBerkas {...a} name="bukti" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" />}</Isian>
         {s.error && <Pesan nada="crit">{s.error}</Pesan>}
         {s.ok && <Pesan nada="ok">Biaya tersimpan.</Pesan>}
         <Tombol type="submit" menyimpan>Simpan biaya</Tombol>

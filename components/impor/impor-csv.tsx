@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Download } from "lucide-react";
+import { PilihBerkas } from "@/components/ui/berkas";
 import { Lencana, Pesan } from "@/components/ui/kartu";
 import { Tombol } from "@/components/ui/tombol";
 import { buatCsv, csvKeObjek } from "@/lib/csv/csv";
@@ -46,11 +47,10 @@ export function ImporCsv({ judulTemplat, templat, kolomWajib, aksi, kembali }: {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <Tombol type="button" varian="sekunder" onClick={unduh}><Download size={16} aria-hidden /> Unduh templat CSV</Tombol>
-        <label className="space-y-1.5 text-sm font-medium">
-          <span className="block">Berkas CSV</span>
-          <input type="file" accept=".csv,text/csv" onChange={(e) => void pilihBerkas(e.target.files?.[0])}
-            className="block min-h-11 rounded-md border border-line bg-surface px-3 py-2 text-base" />
-        </label>
+        <div className="min-w-0 flex-1 basis-60 space-y-1.5">
+          <span className="block text-sm font-medium">Berkas CSV</span>
+          <PilihBerkas accept=".csv,text/csv" onPilih={(f) => void pilihBerkas(f)} />
+        </div>
       </div>
       {galat && <Pesan nada="crit">{galat}</Pesan>}
       {hasil?.error && <Pesan nada="crit">{hasil.error}</Pesan>}

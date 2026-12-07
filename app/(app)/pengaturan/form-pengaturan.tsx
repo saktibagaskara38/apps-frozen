@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { InputTeks, kelasIsian, Isian } from "@/components/ui/isian";
+import { PilihBerkas } from "@/components/ui/berkas";
 import { Kartu, Pesan } from "@/components/ui/kartu";
 import { Tombol } from "@/components/ui/tombol";
 import type { Database } from "@/lib/supabase/database.types";
@@ -36,7 +37,7 @@ export function FormPengaturan({ awal }: { awal: Baris }) {
         {t("telp", "Telepon")}
         <div className="sm:col-span-2">{t("alamat", "Alamat")}</div>
         <Isian id="logo" label="Logo" hint="PNG, JPG, atau WebP, maksimal 1 MB." error={e.logo}>
-          {(a) => <input {...a} name="logo" type="file" accept="image/png,image/jpeg,image/webp" className={kelasIsian} />}
+          {(a) => <PilihBerkas {...a} name="logo" accept="image/png,image/jpeg,image/webp" />}
         </Isian>
         {awal.logo_url && (
           // eslint-disable-next-line @next/next/no-img-element
