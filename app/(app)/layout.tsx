@@ -1,0 +1,31 @@
+import { redirect } from "next/navigation";
+import { SpandukPwa } from "@/components/pwa/spanduk";
+import { Header } from "@/components/shell/header";
+import { NavigasiBawah } from "@/components/shell/navigasi-bawah";
+import { Sidebar } from "@/components/shell/sidebar";
+import { navLainnya, navUntuk, navUtama } from "@/lib/auth/peran";
+import { ambilSesi } from "@/lib/auth/sesi";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const sesi = await ambilSesi();
+  if (sesi.harusGantiSandi) redirect("/ganti-sandi");
+  const supabase = await createClient();
+  const { data: usaha } = await supabase.from("settings").select("nama_usaha").maybeSingle();
+  const namaUsaha = usaha?.nama_usaha ?? "Nama Usaha";
+  const items = navUntuk(sesi.peran);
+
+  return (
+    <div className="min-h-dvh sm:flex">
+      <Sidebar items={items} nama={sesi.nama} peran={sesi.peran} namaUsaha={namaUsaha} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <SpandukPwa />
+        <Header items={items} namaUsaha={namaUsaha} />
+        <main id="isi" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-28 sm:pb-8">
+          {children}
+        </main>
+      </div>
+      <NavigasiBawah utama={navUtama(sesi.peran)} lainnya={navLainnya(sesi.peran)} />
+    </div>
+  );
+}

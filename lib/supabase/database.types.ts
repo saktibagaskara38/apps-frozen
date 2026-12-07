@@ -1492,6 +1492,8 @@ export type Database = {
           aktif: boolean
           created_at: string
           created_by: string | null
+          email: string | null
+          harus_ganti_sandi: boolean
           id: string
           nama: string
           peran: Database["public"]["Enums"]["user_role"]
@@ -1503,6 +1505,8 @@ export type Database = {
           aktif?: boolean
           created_at?: string
           created_by?: string | null
+          email?: string | null
+          harus_ganti_sandi?: boolean
           id?: string
           nama: string
           peran: Database["public"]["Enums"]["user_role"]
@@ -1513,6 +1517,8 @@ export type Database = {
           aktif?: boolean
           created_at?: string
           created_by?: string | null
+          email?: string | null
+          harus_ganti_sandi?: boolean
           id?: string
           nama?: string
           peran?: Database["public"]["Enums"]["user_role"]
@@ -2493,6 +2499,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      mark_password_changed: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       move_stock: {
         Args: {

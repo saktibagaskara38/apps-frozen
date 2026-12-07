@@ -1,0 +1,66 @@
+export const PERAN = ["owner", "admin", "keuangan", "gudang", "sales"] as const;
+export type Peran = (typeof PERAN)[number];
+
+export const NAMA_PERAN: Record<Peran, string> = {
+  owner: "Owner",
+  admin: "Admin",
+  keuangan: "Keuangan",
+  gudang: "Gudang",
+  sales: "Sales",
+};
+
+export type IkonNav =
+  | "beranda" | "penjualan" | "stok" | "piutang" | "pembelian" | "produk"
+  | "pelanggan" | "pemasok" | "biaya" | "laporan" | "pengaturan";
+
+export type ItemNav = {
+  href: string;
+  label: string;
+  ikon: IkonNav;
+  peran: readonly Peran[];
+  /** Fase yang membangun modul ini (untuk halaman "segera") */
+  fase?: number;
+};
+
+const SEMUA = PERAN;
+
+export const NAV: readonly ItemNav[] = [
+  { href: "/", label: "Beranda", ikon: "beranda", peran: SEMUA },
+  { href: "/penjualan", label: "Penjualan", ikon: "penjualan", peran: SEMUA, fase: 5 },
+  { href: "/stok", label: "Stok", ikon: "stok", peran: SEMUA, fase: 4 },
+  { href: "/piutang", label: "Piutang", ikon: "piutang", peran: ["owner", "admin", "keuangan", "sales"], fase: 6 },
+  { href: "/pembelian", label: "Pembelian", ikon: "pembelian", peran: ["owner", "admin", "keuangan", "gudang"], fase: 4 },
+  { href: "/produk", label: "Produk", ikon: "produk", peran: SEMUA, fase: 3 },
+  { href: "/pelanggan", label: "Pelanggan", ikon: "pelanggan", peran: SEMUA, fase: 3 },
+  { href: "/pemasok", label: "Pemasok", ikon: "pemasok", peran: ["owner", "admin", "keuangan", "gudang"], fase: 3 },
+  { href: "/biaya", label: "Biaya", ikon: "biaya", peran: ["owner", "admin", "keuangan"], fase: 7 },
+  { href: "/laporan", label: "Laporan", ikon: "laporan", peran: ["owner", "admin", "keuangan"], fase: 7 },
+  { href: "/pengaturan", label: "Pengaturan", ikon: "pengaturan", peran: ["owner"] },
+];
+
+export function navUntuk(peran: Peran): ItemNav[] {
+  return NAV.filter((i) => i.peran.includes(peran));
+}
+
+/** Empat tujuan utama di navigasi bawah (HP); sisanya masuk "Lainnya". */
+export function navUtama(peran: Peran): ItemNav[] {
+  const urut = peran === "gudang"
+    ? ["/", "/penjualan", "/stok", "/pembelian"]
+    : ["/", "/penjualan", "/stok", "/piutang"];
+  const semua = navUntuk(peran);
+  return urut.map((h) => semua.find((i) => i.href === h)).filter((i): i is ItemNav => Boolean(i));
+}
+
+export function navLainnya(peran: Peran): ItemNav[] {
+  const utama = new Set(navUtama(peran).map((i) => i.href));
+  return navUntuk(peran).filter((i) => !utama.has(i.href));
+}
+
+export function bolehMengakses(peran: Peran, path: string): boolean {
+  const item = [...NAV].sort((a, b) => b.href.length - a.href.length).find((i) => i.href !== "/" && (path === i.href || path.startsWith(i.href + "/")));
+  return item ? item.peran.includes(peran) : true;
+}
+
+export function adalahPeran(v: unknown): v is Peran {
+  return typeof v === "string" && (PERAN as readonly string[]).includes(v);
+}

@@ -306,6 +306,12 @@ begin
   perform tst.ok((select saldo_dasar from v_stock_balance where batch_id = ba) = 72, 'pembatalan surat jalan mengembalikan stok batch A');
   perform tst.ok((select status from sales_orders where id = o2) = 'disetujui', 'order kembali disetujui');
 
+  -- ===== Owner terakhir dilindungi =====
+  perform tst.as_su();
+  perform tst.ok(tst.fails($q$ update profiles set peran = 'admin' where peran = 'owner' $q$), 'owner terakhir tidak bisa diturunkan');
+  perform tst.ok(tst.fails($q$ update profiles set aktif = false where peran = 'owner' $q$), 'owner terakhir tidak bisa dinonaktifkan');
+  perform tst.ok(tst.fails($q$ delete from profiles where peran = 'owner' $q$), 'owner terakhir tidak bisa dihapus');
+
   raise notice 'SEMUA UJI LULUS';
 end $$;
 rollback;
