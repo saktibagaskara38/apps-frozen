@@ -12,7 +12,7 @@ const KHUSUS: Record<string, string> = {
   "/pengaturan/pengguna": "Pengguna",
 };
 
-export function Header({ items, namaUsaha, nama, bolehOrder }: { items: ItemNav[]; namaUsaha: string; nama: string; bolehOrder: boolean }) {
+export function Header({ items, namaUsaha, nama, bolehOrder, penukar }: { items: ItemNav[]; namaUsaha: string; nama: string; bolehOrder: boolean; penukar?: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const cocok = [...items].sort((a, b) => b.href.length - a.href.length).find((i) => aktif(path, i.href));
@@ -31,6 +31,7 @@ export function Header({ items, namaUsaha, nama, bolehOrder }: { items: ItemNav[
         <p className="hidden truncate text-xs font-semibold uppercase tracking-wider text-muted sm:block">{namaUsaha}</p>
         <h1 className="truncate text-xl font-bold leading-tight tracking-tight">{judul}</h1>
       </div>
+      {penukar}
       {bolehOrder && !path.startsWith("/penjualan/order/baru") && (
         <Link href="/penjualan/order/baru" className="hidden min-h-11 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink shadow-sm hover:brightness-110 sm:inline-flex">
           <Plus size={18} strokeWidth={2} aria-hidden /> Order baru

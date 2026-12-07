@@ -35,6 +35,8 @@ export function Sidebar({ items, nama, peran, namaUsaha }: { items: ItemNav[]; n
   const sempit = lipat === true ? "w-[76px]" : lipat === false ? "w-64" : "w-[76px] lg:w-64";
   const tampilLabel = lipat === true ? "hidden" : lipat === false ? "inline" : "hidden lg:inline";
   const tengah = lipat === true ? "justify-center px-0" : lipat === false ? "px-3" : "justify-center px-0 lg:justify-start lg:px-3";
+  // Item dengan alamat paling spesifik yang cocok dengan halaman ini yang disorot (Pengguna, bukan Pengaturan).
+  const sorot = [...items].sort((a, b) => b.href.length - a.href.length).find((i) => aktif(path, i.href))?.href;
   const butir = "flex min-h-11 items-center gap-3 rounded-xl text-sm font-medium text-muted transition-colors hover:bg-hover hover:text-ink";
 
   return (
@@ -45,8 +47,8 @@ export function Sidebar({ items, nama, peran, namaUsaha }: { items: ItemNav[]; n
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
         {items.map((i) => (
-          <Link key={i.href} href={i.href} title={i.label} aria-current={aktif(path, i.href) ? "page" : undefined}
-            className={cn(butir, tengah, aktif(path, i.href) && "bg-accent-soft font-semibold text-accent-t hover:bg-accent-soft hover:text-accent-t")}>
+          <Link key={i.href} href={i.href} title={i.label} aria-current={sorot === i.href ? "page" : undefined}
+            className={cn(butir, tengah, sorot === i.href && "bg-accent-soft font-semibold text-accent-t hover:bg-accent-soft hover:text-accent-t")}>
             <IkonNavigasi nama={i.ikon} />
             <span className={tampilLabel}>{i.label}</span>
           </Link>

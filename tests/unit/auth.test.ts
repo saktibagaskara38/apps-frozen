@@ -100,3 +100,26 @@ describe("validasi pengaturan", () => {
     expect(skemaPengaturan.safeParse({ ...dasar, suhu_maks_terima_c: "20" }).success).toBe(false);
   });
 });
+
+import { bacaTampilan, peranEfektif } from "@/lib/auth/tampilan";
+
+describe("mode lihat sebagai (owner)", () => {
+  it("owner mengikuti cookie peran lain; nilai asing atau owner diabaikan", () => {
+    expect(peranEfektif("owner", "gudang")).toBe("gudang");
+    expect(peranEfektif("owner", "owner")).toBe("owner");
+    expect(peranEfektif("owner", "root")).toBe("owner");
+    expect(peranEfektif("owner", undefined)).toBe("owner");
+  });
+  it("peran selain owner tidak bisa naik lewat cookie", () => {
+    for (const p of PERAN.filter((x) => x !== "owner")) expect(peranEfektif(p, "owner")).toBe(p);
+    expect(peranEfektif("sales", "admin")).toBe("sales");
+  });
+  it("bacaTampilan hanya menerima peran selain owner", () => {
+    expect(bacaTampilan("keuangan")).toBe("keuangan");
+    expect(bacaTampilan("owner")).toBeUndefined();
+    expect(bacaTampilan(null)).toBeUndefined();
+  });
+  it("Pengguna ada di navigasi owner saja", () => {
+    for (const p of PERAN) expect(navUntuk(p).some((i) => i.href === "/pengaturan/pengguna")).toBe(p === "owner");
+  });
+});
