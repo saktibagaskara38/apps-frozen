@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ambilSesi } from "@/lib/auth/sesi";
 import { hariIniDi } from "@/lib/format/tanggal-lokal";
 import { createClient } from "@/lib/supabase/server";
-import { FormPenerimaan, type DariPO } from "../../form-penerimaan";
+import { FormPenerimaan, type BawaanProduk, type DariPO } from "../../form-penerimaan";
 
 export const metadata = { title: "Terima barang" };
 
@@ -14,10 +14,26 @@ export default async function PenerimaanBaru({ searchParams }: { searchParams: P
   const supabase = await createClient();
   const [{ data: pemasok }, { data: produk }, { data: lokasi }, { data: usaha }] = await Promise.all([
     supabase.from("suppliers").select("id, nama").eq("aktif", true).order("nama"),
-    supabase.from("products").select("id, nama, sku, tracking").eq("aktif", true).order("nama"),
+    supabase.from("products").select("id, nama, sku, tracking, shelf_life_days").eq("aktif", true).order("nama"),
     supabase.from("locations").select("id, kode, nama, warehouses(nama)").eq("aktif", true).eq("tipe", "normal").order("kode"),
     supabase.from("settings").select("timezone, suhu_maks_terima_c").maybeSingle(),
   ]);
+
+  // Isian otomatis per produk: lokasi simpan terakhir dan harga beli terakhir (harga hanya untuk owner/admin).
+  const { data: terakhir } = await supabase.from("goods_receipt_items").select("id, product_id, location_id, created_at").order("created_at", { ascending: false }).limit(300);
+  const lokasiAktif = new Set((lokasi ?? []).map((l) => l.id));
+  const bawaan: Record<string, BawaanProduk> = {};
+  for (const p of produk ?? []) bawaan[p.id] = { umur: p.shelf_life_days ?? null, lokasi: null, harga: null };
+  const idTerakhir = new Map<string, string>();
+  for (const t of terakhir ?? []) {
+    const b = bawaan[t.product_id];
+    if (b && !idTerakhir.has(t.product_id)) { idTerakhir.set(t.product_id, t.id); if (lokasiAktif.has(t.location_id)) b.lokasi = t.location_id; }
+  }
+  if (bolehHarga && idTerakhir.size) {
+    const { data: h } = await supabase.from("line_costs").select("ref_id, harga_per_unit").eq("ref_type", "receipt_item").in("ref_id", [...idTerakhir.values()]);
+    const peta = new Map((h ?? []).map((x) => [x.ref_id, x.harga_per_unit]));
+    for (const [pid, rid] of idTerakhir) { const b = bawaan[pid]; if (b) b.harga = peta.get(rid) ?? null; }
+  }
 
   let dariPO: DariPO | undefined;
   if (po && /^[0-9a-f-]{36}$/i.test(po)) {
@@ -39,7 +55,7 @@ export default async function PenerimaanBaru({ searchParams }: { searchParams: P
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Terima barang</h1>
-      <FormPenerimaan pemasok={pemasok ?? []} produk={produk ?? []} bolehHarga={bolehHarga} hariIni={hariIniDi(usaha?.timezone)} suhuMaks={usaha?.suhu_maks_terima_c ?? -18} dariPO={dariPO}
+      <FormPenerimaan pemasok={pemasok ?? []} produk={produk ?? []} bolehHarga={bolehHarga} hariIni={hariIniDi(usaha?.timezone)} suhuMaks={usaha?.suhu_maks_terima_c ?? -18} dariPO={dariPO} bawaan={bawaan}
         lokasi={(lokasi ?? []).map((l) => ({ id: l.id, label: `${l.warehouses?.nama ?? ""} · ${l.kode} ${l.nama}` }))} />
     </div>
   );

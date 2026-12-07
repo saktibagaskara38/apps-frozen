@@ -9,8 +9,9 @@ import { FormBatalPenerimaan, HargaPenerimaan, TombolKonfirmasi } from "../../ak
 
 export const metadata = { title: "Penerimaan barang" };
 
-export default async function DetailPenerimaan({ params }: { params: Promise<{ id: string }> }) {
+export default async function DetailPenerimaan({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ info?: string }> }) {
   const { id } = await params;
+  const { info } = await searchParams;
   const sesi = await ambilSesi();
   const admin = sesi.peran === "owner" || sesi.peran === "admin";
   const lihatHarga = admin || sesi.peran === "keuangan";
@@ -34,6 +35,7 @@ export default async function DetailPenerimaan({ params }: { params: Promise<{ i
   const bolehAksi = admin || sesi.peran === "gudang";
   return (
     <div className="space-y-6">
+      {info && <Pesan nada={info.startsWith("Penerimaan dikonfirmasi") ? "ok" : "warn"}>{info.slice(0, 300)}</Pesan>}
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">Penerimaan {g.nomor ?? "(draft)"}</h1><Lencana nada={st.nada}>{st.label}</Lencana>
         <Link href="/pembelian?t=terima" className="ml-auto min-h-11 content-center text-sm font-medium text-accent underline underline-offset-2">Semua penerimaan</Link>

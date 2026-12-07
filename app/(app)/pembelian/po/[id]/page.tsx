@@ -5,7 +5,10 @@ import { ambilSesi } from "@/lib/auth/sesi";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import { STATUS_PO } from "@/lib/format/status";
 import { createClient } from "@/lib/supabase/server";
-import { HargaItemPO, TombolBatalPO, TombolPesanPO } from "../../aksi-dokumen";
+import { KirimPO } from "@/components/pembelian/kirim-po";
+import { normalisasiWa } from "@/lib/format/telepon";
+import { teksPesananPO } from "@/lib/pembelian/restok";
+import { HargaItemPO, TombolBatalPO, TombolPesanLagi, TombolPesanPO } from "../../aksi-dokumen";
 
 export const metadata = { title: "Pesanan pembelian" };
 
@@ -15,19 +18,26 @@ export default async function DetailPO({ params }: { params: Promise<{ id: strin
   const admin = sesi.peran === "owner" || sesi.peran === "admin";
   const lihatHarga = admin || sesi.peran === "keuangan";
   const supabase = await createClient();
-  const { data: po } = await supabase.from("purchase_orders").select("*, suppliers(nama), purchase_order_items(id, qty_pesan_dasar, product_id, products(nama, sku, tracking))").eq("id", id).maybeSingle();
+  const { data: po } = await supabase.from("purchase_orders").select("*, suppliers(nama, telp), purchase_order_items(id, qty_pesan_dasar, product_id, products(nama, sku, tracking))").eq("id", id).maybeSingle();
   if (!po) notFound();
   const itemIds = po.purchase_order_items.map((i) => i.id);
-  const [{ data: biaya }, { data: diterima }, { data: penerimaan }] = await Promise.all([
+  const [{ data: biaya }, { data: diterima }, { data: penerimaan }, { data: usaha }] = await Promise.all([
     lihatHarga && itemIds.length ? supabase.from("line_costs").select("ref_id, harga_per_unit").eq("ref_type", "po_item").in("ref_id", itemIds) : Promise.resolve({ data: [] }),
     supabase.from("goods_receipt_items").select("po_item_id, qty_diterima_dasar, qty_ditolak_dasar, goods_receipts!inner(status)").in("po_item_id", itemIds.length ? itemIds : ["00000000-0000-0000-0000-000000000000"]).eq("goods_receipts.status", "terkonfirmasi"),
     supabase.from("goods_receipts").select("id, nomor, tgl, status").eq("po_id", id).order("created_at", { ascending: false }),
+    supabase.from("settings").select("nama_usaha").maybeSingle(),
   ]);
   const harga = new Map((biaya ?? []).map((b) => [b.ref_id, b.harga_per_unit]));
   const terima = new Map<string, number>();
   for (const r of diterima ?? []) if (r.po_item_id) terima.set(r.po_item_id, (terima.get(r.po_item_id) ?? 0) + r.qty_diterima_dasar - r.qty_ditolak_dasar);
   const st = STATUS_PO[po.status] ?? { label: po.status, nada: "info" as const };
   const bisaTerima = po.status === "dipesan" || po.status === "sebagian";
+  const bisaKirim = Boolean(po.nomor) && po.status !== "draft" && po.status !== "batal" && ["owner", "admin", "keuangan"].includes(sesi.peran);
+  const teksPO = bisaKirim ? teksPesananPO({
+    usaha: usaha?.nama_usaha ?? "kami", nomor: po.nomor ?? "", pemasok: po.suppliers?.nama ?? "", tgl: po.tgl, tiba: po.tgl_perkiraan_tiba, catatan: po.catatan,
+    baris: po.purchase_order_items.map((i) => ({ nama: i.products?.nama ?? "", sku: i.products?.sku ?? "", qty: i.qty_pesan_dasar, satuan: i.products?.tracking === "catch_weight" ? "karton" : "pack" })),
+    formatTanggal, formatRupiah,
+  }) : "";
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -63,9 +73,11 @@ export default async function DetailPO({ params }: { params: Promise<{ id: strin
         <div className="flex flex-wrap items-start gap-4">
           {po.status === "draft" && <TombolPesanPO id={po.id} />}
           {bisaTerima && <Link href={`/pembelian/penerimaan/baru?po=${po.id}`} className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-accent-ink">Terima barang dari PO ini</Link>}
+          {po.status !== "draft" && <TombolPesanLagi id={po.id} />}
           {(po.status === "draft" || po.status === "dipesan") && <TombolBatalPO id={po.id} />}
         </div>
       )}
+      {bisaKirim && po.nomor && <KirimPO nomor={po.nomor} pdfUrl={`/api/po/${po.id}/pdf`} teksAwal={teksPO} waNomor={po.suppliers?.telp ? normalisasiWa(po.suppliers.telp) : null} />}
       {!admin && bisaTerima && <Link href={`/pembelian/penerimaan/baru?po=${po.id}`} className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-accent-ink">Terima barang dari PO ini</Link>}
       {!!penerimaan?.length && (
         <section className="space-y-2"><h2 className="text-lg font-semibold">Penerimaan</h2>

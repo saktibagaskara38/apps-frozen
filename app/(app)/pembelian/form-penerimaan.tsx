@@ -1,12 +1,14 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Plus, Trash2, TriangleAlert } from "lucide-react";
+import { CircleCheck, Pencil, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { formatTanggal } from "@/lib/format";
 import { InputTeks, Isian, kelasIsian } from "@/components/ui/isian";
 import { Kartu, Pesan } from "@/components/ui/kartu";
 import { Tombol } from "@/components/ui/tombol";
 import type { Status } from "@/lib/aksi/util";
 import { bacaBeratKg } from "@/lib/format/berat";
+import { kedaluwarsaOtomatis, nomorBatchOtomatis } from "@/lib/pembelian/restok";
 import { buatPenerimaan } from "./aksi";
 
 type Produk = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight" };
@@ -15,13 +17,27 @@ type Baris = {
   po_item_id: string; product_id: string; nomor_batch: string; tgl_produksi: string; tgl_kedaluwarsa: string; suhu_terima_c: string;
   kondisi_kemasan: "baik" | "rusak"; location_id: string; qty_diterima_dasar: string; qty_ditolak_dasar: string; berat_text: string; harga: string; catatan: string;
 };
+export type BawaanProduk = { umur: number | null; lokasi: string | null; harga: number | null };
 export type DariPO = { po_id: string; supplier_id: string; items: Array<{ po_item_id: string; product_id: string; sisa: number; harga: number | null }> };
 
-export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, hariIni, dariPO }: {
-  pemasok: Array<{ id: string; nama: string }>; produk: Produk[]; lokasi: Lokasi[]; suhuMaks: number; bolehHarga: boolean; hariIni: string; dariPO?: DariPO;
+export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, hariIni, dariPO, bawaan = {} }: {
+  pemasok: Array<{ id: string; nama: string }>; produk: Produk[]; lokasi: Lokasi[]; suhuMaks: number; bolehHarga: boolean; hariIni: string; dariPO?: DariPO; bawaan?: Record<string, BawaanProduk>;
 }) {
   const [s, aksi] = useActionState<Status, FormData>(buatPenerimaan, {});
   const kosong = (): Baris => ({ po_item_id: "", product_id: "", nomor_batch: "", tgl_produksi: "", tgl_kedaluwarsa: "", suhu_terima_c: "", kondisi_kemasan: "baik", location_id: lokasi[0]?.id ?? "", qty_diterima_dasar: "", qty_ditolak_dasar: "0", berat_text: "", harga: "", catatan: "" });
+  /** Isi otomatis dari data produk: kedaluwarsa = tanggal terima + umur simpan, batch = SKU-YYMMDD, lokasi dan harga terakhir. */
+  const isiOtomatis = (b: Baris, productId: string, tglTerima: string, suhu: string): Baris => {
+    const pr = produk.find((p) => p.id === productId);
+    const d = bawaan[productId];
+    return {
+      ...b, product_id: productId, suhu_terima_c: suhu,
+      nomor_batch: pr ? nomorBatchOtomatis(pr.sku, tglTerima) : "",
+      tgl_kedaluwarsa: kedaluwarsaOtomatis(tglTerima, d?.umur),
+      location_id: d?.lokasi ?? b.location_id,
+      harga: b.harga || (d?.harga != null ? String(d.harga) : ""),
+    };
+  };
+  const [suhuSemua, setSuhuSemua] = useState("");
   const [supplier, setSupplier] = useState(dariPO?.supplier_id ?? "");
   const [tgl, setTgl] = useState(hariIni);
   const [noSj, setNoSj] = useState("");
@@ -29,10 +45,20 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
   const [ongkos, setOngkos] = useState("");
   const [items, setItems] = useState<Baris[]>(() =>
     dariPO?.items.length
-      ? dariPO.items.map((i) => ({ ...kosong(), po_item_id: i.po_item_id, product_id: i.product_id, qty_diterima_dasar: String(i.sisa), harga: i.harga != null ? String(i.harga) : "" }))
+      ? dariPO.items.map((i) => isiOtomatis({ ...kosong(), po_item_id: i.po_item_id, qty_diterima_dasar: String(i.sisa), harga: i.harga != null ? String(i.harga) : "" }, i.product_id, hariIni, ""))
       : [kosong()]);
   const e = s.errors ?? {};
-  const ubah = (i: number, k: keyof Baris, v: string) => setItems((a) => a.map((b, j) => (j === i ? { ...b, [k]: v } : b)));
+  // Baris dari PO yang lengkap ditampilkan ringkas; "Ubah" membuka semua isian. Berat variabel selalu terbuka (perlu timbang).
+  const [terbuka, setTerbuka] = useState<Record<number, boolean>>({});
+  const ubah = (i: number, k: keyof Baris, v: string) => setItems((a) => a.map((b, j) => {
+    if (j !== i) return b;
+    return k === "product_id" ? isiOtomatis({ ...b, product_id: v }, v, tgl, suhuSemua) : { ...b, [k]: v };
+  }));
+  const ubahSuhuSemua = (v: string) => { setSuhuSemua(v); setItems((a) => a.map((b) => ({ ...b, suhu_terima_c: v }))); };
+  const ubahTgl = (v: string) => {
+    setTgl(v);
+    setItems((a) => a.map((b) => (b.product_id ? { ...b, nomor_batch: nomorBatchOtomatis(produk.find((p) => p.id === b.product_id)?.sku ?? "", v), tgl_kedaluwarsa: kedaluwarsaOtomatis(v, bawaan[b.product_id]?.umur) || b.tgl_kedaluwarsa } : b)));
+  };
 
   return (
     <form action={aksi} noValidate className="space-y-4">
@@ -48,8 +74,9 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
               </select>
             )}
           </Isian>
-          <InputTeks id="tgl" type="date" label="Tanggal terima" value={tgl} onChange={(ev) => setTgl(ev.target.value)} error={e.tgl} />
+          <InputTeks id="tgl" type="date" label="Tanggal terima" value={tgl} onChange={(ev) => ubahTgl(ev.target.value)} error={e.tgl} />
           <InputTeks id="nosj" label="No. surat jalan pemasok" value={noSj} onChange={(ev) => setNoSj(ev.target.value)} error={e.no_surat_jalan_pemasok} />
+          <InputTeks id="suhu-semua" inputMode="decimal" label="Suhu saat terima (°C), semua barang" value={suhuSemua} onChange={(ev) => ubahSuhuSemua(ev.target.value)} hint={`Isi sekali; berlaku untuk semua barang. Batas ${suhuMaks} °C.`} />
           {bolehHarga && <InputTeks id="ongkos" type="number" inputMode="numeric" label="Ongkos angkut (Rp)" value={ongkos} onChange={(ev) => setOngkos(ev.target.value)} error={e.ongkos} hint="Dibagi ke harga pokok barang." />}
           <div className="sm:col-span-2"><InputTeks id="catatan" label="Catatan" value={catatan} onChange={(ev) => setCatatan(ev.target.value)} error={e.catatan} /></div>
         </div>
@@ -67,6 +94,24 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
           const suhu = b.suhu_terima_c === "" ? null : Number(b.suhu_terima_c.replace(",", "."));
           const suhuTinggi = suhu !== null && !Number.isNaN(suhu) && suhu > suhuMaks;
           const k = (f: string) => e[`items.${i}.${f}`];
+          const adaGalat = Object.keys(e).some((x) => x.startsWith(`items.${i}.`));
+          const ringkas = Boolean(dariPO) && Boolean(b.po_item_id) && !kw && !terbuka[i] && !adaGalat && b.nomor_batch !== "" && b.tgl_kedaluwarsa !== "" && b.location_id !== "";
+          if (ringkas) {
+            const lok = lokasi.find((l) => l.id === b.location_id)?.label ?? "";
+            return (
+              <li key={i}>
+                <Kartu className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
+                  <CircleCheck size={18} aria-hidden className="shrink-0 text-ok" />
+                  <span className="min-w-0 flex-1 basis-52">
+                    <span className="block font-medium">{pr?.nama}</span>
+                    <span className="block text-xs text-muted">Batch {b.nomor_batch} · exp {formatTanggal(b.tgl_kedaluwarsa)} · {lok}</span>
+                  </span>
+                  <span className="text-sm font-semibold tabular-nums">{b.qty_diterima_dasar} pack</span>
+                  <Tombol type="button" varian="sekunder" onClick={() => setTerbuka((t) => ({ ...t, [i]: true }))}><Pencil size={14} aria-hidden /> Ubah</Tombol>
+                </Kartu>
+              </li>
+            );
+          }
           return (
             <li key={i}>
               <Kartu className="space-y-3 p-4">
@@ -122,7 +167,11 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
         })}
       </ul>
       {!dariPO && <Tombol type="button" varian="sekunder" onClick={() => setItems((a) => [...a, kosong()])}><Plus size={16} aria-hidden /> Tambah barang</Tombol>}
-      <div><Tombol type="submit" menyimpan>Simpan sebagai draft</Tombol></div>
+      <div className="flex flex-wrap gap-2">
+        <Tombol type="submit" name="langsung" value="1" menyimpan>Simpan dan konfirmasi</Tombol>
+        <Tombol type="submit" varian="sekunder" menyimpan>Simpan sebagai draft</Tombol>
+      </div>
+      <p className="text-xs text-muted">Simpan dan konfirmasi langsung menambah stok. Konfirmasi hanya berhasil bila semua harga beli sudah terisi; bila belum, draft tersimpan dan bisa dilengkapi.</p>
     </form>
   );
 }

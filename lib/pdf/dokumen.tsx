@@ -112,3 +112,55 @@ export function KuitansiPdf({ usaha, bayar, pelanggan, alokasi }: {
     </Document>
   );
 }
+
+export type BarisPO = { sku: string; nama: string; qty: number; satuan: string; harga: number | null };
+
+/** Dokumen permintaan barang (pesanan pembelian) untuk dikirim ke pemasok. Harga dimuat hanya bila diisi. */
+export function PoPdf({ usaha, po, pemasok, baris }: {
+  usaha: Usaha;
+  po: { nomor: string; tgl: string; tiba: string | null; catatan: string | null };
+  pemasok: { nama: string; kontak: string | null; telp: string | null; alamat: string | null };
+  baris: BarisPO[];
+}) {
+  const adaHarga = baris.some((b) => b.harga != null);
+  const total = baris.reduce((a, b) => a + (b.harga != null ? b.qty * b.harga : 0), 0);
+  return (
+    <Document title={`PO ${po.nomor}`}>
+      <Page size="A4" style={gaya.halaman}>
+        <Text style={gaya.judul}>{usaha.nama_usaha}</Text>
+        <Text style={gaya.kecil}>{usaha.alamat}{usaha.telp ? ` · ${usaha.telp}` : ""}</Text>
+        <View style={gaya.blok}>
+          <Text style={{ fontSize: 13, fontFamily: "Helvetica-Bold" }}>PESANAN PEMBELIAN {po.nomor}</Text>
+          <Text>Tanggal: {formatTanggal(po.tgl)}{po.tiba ? `  ·  Mohon dikirim paling lambat: ${formatTanggal(po.tiba)}` : ""}</Text>
+        </View>
+        <View style={gaya.blok}>
+          <Text style={gaya.kecil}>Kepada</Text>
+          <Text style={{ fontFamily: "Helvetica-Bold" }}>{pemasok.nama}</Text>
+          {pemasok.kontak ? <Text>Up. {pemasok.kontak}</Text> : null}
+          {pemasok.alamat ? <Text>{pemasok.alamat}</Text> : null}
+          {pemasok.telp ? <Text>Telp. {pemasok.telp}</Text> : null}
+        </View>
+        <View style={[gaya.kepala, gaya.blok]}>
+          <Text style={{ flex: 0.6 }}>No</Text><Text style={{ flex: 2 }}>Kode</Text><Text style={{ flex: 5 }}>Barang</Text>
+          <Text style={[{ flex: 2 }, gaya.kanan]}>Jumlah</Text>
+          {adaHarga ? <Text style={[{ flex: 2 }, gaya.kanan]}>Harga</Text> : null}
+          {adaHarga ? <Text style={[{ flex: 2.4 }, gaya.kanan]}>Subtotal</Text> : null}
+        </View>
+        {baris.map((b, i) => (
+          <View key={i} style={gaya.baris} wrap={false}>
+            <Text style={{ flex: 0.6 }}>{i + 1}</Text><Text style={{ flex: 2 }}>{b.sku}</Text><Text style={{ flex: 5 }}>{b.nama}</Text>
+            <Text style={[{ flex: 2 }, gaya.kanan]}>{b.qty} {b.satuan}</Text>
+            {adaHarga ? <Text style={[{ flex: 2 }, gaya.kanan]}>{b.harga != null ? formatRupiah(b.harga) : "-"}</Text> : null}
+            {adaHarga ? <Text style={[{ flex: 2.4 }, gaya.kanan]}>{b.harga != null ? formatRupiah(b.qty * b.harga) : "-"}</Text> : null}
+          </View>
+        ))}
+        {adaHarga ? <View style={[gaya.blok, { alignItems: "flex-end" }]}><Text style={{ fontSize: 11, fontFamily: "Helvetica-Bold" }}>Perkiraan total: {formatRupiah(total)}</Text></View> : null}
+        {po.catatan ? <View style={gaya.blok}><Text style={gaya.kecil}>Catatan</Text><Text>{po.catatan}</Text></View> : null}
+        <View style={[gaya.blok, { flexDirection: "row", justifyContent: "space-between", marginTop: 40 }]}>
+          <Text style={gaya.kecil}>Mohon konfirmasi ketersediaan dan jadwal kirim.</Text>
+          <Text style={gaya.kecil}>Hormat kami, {usaha.nama_usaha}</Text>
+        </View>
+      </Page>
+    </Document>
+  );
+}

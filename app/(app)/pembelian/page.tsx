@@ -1,3 +1,5 @@
+import { SaranRestok } from "@/components/pembelian/saran-restok";
+import { ambilSaranRestok } from "@/lib/pembelian/saran-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -20,6 +22,7 @@ export default async function Pembelian({ searchParams }: { searchParams: Promis
     tab === "po" ? supabase.from("purchase_orders").select("id, nomor, tgl, status, suppliers(nama)").order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: null }),
     tab === "terima" ? supabase.from("goods_receipts").select("id, nomor, tgl, status, suppliers(nama)").order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: null }),
   ]);
+  const saranData = admin && tab === "po" ? await ambilSaranRestok() : null;
   const tabKelas = (a: boolean) => `inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-medium ${a ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"}`;
   return (
     <div className="space-y-4">
@@ -34,6 +37,7 @@ export default async function Pembelian({ searchParams }: { searchParams: Promis
         <Link href="/pembelian" aria-current={tab === "po" ? "page" : undefined} className={tabKelas(tab === "po")}>Pesanan (PO)</Link>
         <Link href="/pembelian?t=terima" aria-current={tab === "terima" ? "page" : undefined} className={tabKelas(tab === "terima")}>Penerimaan</Link>
       </nav>
+      {saranData && <SaranRestok saran={saranData.saran} pemasok={saranData.pemasok} satuan={saranData.satuan} />}
       {tab === "po" ? (
         !po.data?.length ? <KeadaanKosong judul="Belum ada pesanan pembelian" petunjuk="Buat PO untuk memesan barang ke pemasok, atau langsung catat penerimaan barang." /> : (
           <ul className="divide-y divide-line rounded-lg border border-line bg-surface">

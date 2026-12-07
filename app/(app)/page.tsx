@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ChartColumn, ClipboardList, Receipt, Snowflake, TrendingUp, TriangleAlert } from "lucide-react";
+import { SaranRestok } from "@/components/pembelian/saran-restok";
+import { ambilSaranRestok } from "@/lib/pembelian/saran-data";
 import { AjakanPasang } from "@/components/pwa/ajakan-pasang";
 import { KartuKpi, PanelBeranda, type NadaKpi } from "@/components/beranda/kpi";
 import { IkonNavigasi } from "@/components/shell/ikon-nav";
@@ -29,6 +31,7 @@ export default async function Beranda() {
   const lihatStok = sesi.peran !== "sales";
   const lihatPiutang = sesi.peran !== "gudang";
 
+  const saranRestok = sesi.peran === "owner" || sesi.peran === "admin" ? await ambilSaranRestok() : null;
   const [stok, order, selesai, laba, aging, batch] = await Promise.all([
     lihatStok ? supabase.from("v_stock_product").select("di_bawah_minimum, batch_kuning, batch_merah").eq("aktif", true) : Promise.resolve({ data: null }),
     supabase.from("sales_orders").select("status").in("status", ["draft", "menunggu_persetujuan", "disetujui", "dipick"]),
@@ -94,6 +97,7 @@ export default async function Beranda() {
       </section>
 
       {sesi.peranAsli === "owner" && <AjakanPasang />}
+      {saranRestok && <SaranRestok ringkas saran={saranRestok.saran} pemasok={saranRestok.pemasok} satuan={saranRestok.satuan} />}
 
       <section aria-label="Ringkasan"><ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">{kartu.map((k, i) => <li key={i} className="min-w-0">{k}</li>)}</ul></section>
 

@@ -5,7 +5,7 @@ import { InputTeks } from "@/components/ui/isian";
 import { Pesan } from "@/components/ui/kartu";
 import { Tombol } from "@/components/ui/tombol";
 import type { Status } from "@/lib/aksi/util";
-import { batalkanPenerimaan, batalkanPO, konfirmasiPenerimaan, pesanPO, simpanHargaPenerimaan, simpanHargaPO } from "./aksi";
+import { batalkanPenerimaan, batalkanPO, konfirmasiPenerimaan, pesanPO, salinPO, simpanHargaPenerimaan, simpanHargaPO } from "./aksi";
 
 function Galat({ s }: { s: Status }) {
   return s.error ? <Pesan nada="crit">{s.error}</Pesan> : null;
@@ -89,6 +89,18 @@ export function HargaPenerimaan({ receiptId, itemId, harga, ongkos, satuan }: { 
       <Tombol type="submit" varian="sekunder" menyimpan>Simpan</Tombol>
       {s.ok && <span role="status" className="pb-3 text-sm text-ok">Tersimpan</span>}
       {s.error && <span role="alert" className="pb-3 text-sm text-crit">{s.error}</span>}
+    </form>
+  );
+}
+
+/** "Pesan lagi": salin PO ini menjadi PO draft baru dengan pemasok, barang, jumlah, dan harga yang sama. */
+export function TombolPesanLagi({ id }: { id: string }) {
+  const [s, aksi] = useActionState<Status, FormData>(salinPO, {});
+  return (
+    <form action={aksi} className="space-y-2">
+      <input type="hidden" name="id" value={id} />
+      <Tombol type="submit" varian="sekunder" menyimpan>Pesan lagi (salin PO ini)</Tombol>
+      <Galat s={s} />
     </form>
   );
 }

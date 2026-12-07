@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { galatJalur, izinkan, teks, type Status } from "@/lib/aksi/util";
+import { hariIniDi } from "@/lib/format/tanggal-lokal";
 import { createClient } from "@/lib/supabase/server";
 import { periksaBeratItem, skemaPenerimaan, skemaPO } from "@/lib/validasi/pembelian";
 
@@ -15,30 +16,80 @@ function bacaPayload(form: FormData): unknown {
   try { return JSON.parse(teks(form, "payload")); } catch { return null; }
 }
 
-/** Buat PO (draft) dengan item dan harga beli (harga hanya bisa diisi owner/admin, sesuai RLS). */
-export async function buatPO(_prev: Status, form: FormData): Promise<Status> {
-  const izin = await izinkan("owner", "admin");
-  if ("error" in izin) return { error: izin.error };
-  const p = skemaPO.safeParse(bacaPayload(form));
-  if (!p.success) return { errors: galatJalur(p.error), error: "Ada isian yang perlu diperbaiki." };
+async function hariIniUsaha(): Promise<string> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("settings").select("timezone").maybeSingle();
+  return hariIniDi(data?.timezone);
+}
+
+type DataPO = { supplier_id: string; tgl: string; tgl_perkiraan_tiba: string | null; catatan?: string | null; items: Array<{ product_id: string; qty: number; harga: number | null }> };
+
+/** Simpan PO draft beserta item dan harga beli (harga hanya bisa diisi owner/admin, sesuai RLS). Mengembalikan id PO. */
+async function simpanPO(data: DataPO): Promise<{ id: string } | { error: string }> {
   const supabase = await createClient();
   const { data: po, error } = await supabase.from("purchase_orders")
-    .insert({ supplier_id: p.data.supplier_id, tgl: p.data.tgl, tgl_perkiraan_tiba: p.data.tgl_perkiraan_tiba, catatan: p.data.catatan ?? null })
+    .insert({ supplier_id: data.supplier_id, tgl: data.tgl, tgl_perkiraan_tiba: data.tgl_perkiraan_tiba, catatan: data.catatan ?? null })
     .select("id").single();
   if (error || !po) return { error: "Gagal membuat PO. Coba lagi." };
   const { data: items, error: e2 } = await supabase.from("purchase_order_items")
-    .insert(p.data.items.map((i) => ({ po_id: po.id, product_id: i.product_id, qty_pesan_dasar: i.qty }))).select("id, product_id");
+    .insert(data.items.map((i) => ({ po_id: po.id, product_id: i.product_id, qty_pesan_dasar: i.qty }))).select("id, product_id");
   if (e2 || !items) {
     await supabase.from("purchase_orders").update({ status: "batal" }).eq("id", po.id);
     return { error: "Gagal menyimpan item PO. PO dibatalkan, coba lagi." };
   }
-  for (const it of p.data.items) {
+  for (const it of data.items) {
     if (it.harga == null) continue;
     const baris = items.find((x) => x.product_id === it.product_id);
     if (baris) await supabase.rpc("set_cost", { p_ref_type: "po_item", p_ref_id: baris.id, p_harga: it.harga });
   }
   revalidatePath("/pembelian");
-  redirect(`/pembelian/po/${po.id}`);
+  return { id: po.id };
+}
+
+/** Buat PO (draft) dari formulir. */
+export async function buatPO(_prev: Status, form: FormData): Promise<Status> {
+  const izin = await izinkan("owner", "admin");
+  if ("error" in izin) return { error: izin.error };
+  const p = skemaPO.safeParse(bacaPayload(form));
+  if (!p.success) return { errors: galatJalur(p.error), error: "Ada isian yang perlu diperbaiki." };
+  const r = await simpanPO({ ...p.data, catatan: p.data.catatan ?? null });
+  if ("error" in r) return { error: r.error };
+  redirect(`/pembelian/po/${r.id}`);
+}
+
+/** Buat PO draft dari saran restok (satu pemasok). Harga memakai harga pembelian terakhir bila ada. */
+export async function buatPODariSaran(_prev: Status, form: FormData): Promise<Status> {
+  const izin = await izinkan("owner", "admin");
+  if ("error" in izin) return { error: izin.error };
+  const bawah = bacaPayload(form) as { items?: unknown } | null;
+  const supplier = z.string().uuid().safeParse(form.get("supplier_id"));
+  if (!supplier.success) return { error: "Pilih pemasok dulu." };
+  const items = skemaPO.shape.items.safeParse(bawah?.items);
+  if (!items.success) return { error: items.error.issues[0]?.message ?? "Data tidak valid." };
+  const p = { data: { supplier_id: supplier.data, items: items.data } };
+  const hari = await hariIniUsaha();
+  const r = await simpanPO({ supplier_id: p.data.supplier_id, tgl: hari, tgl_perkiraan_tiba: null, catatan: "Restok otomatis dari saran stok minimum", items: p.data.items });
+  if ("error" in r) return { error: r.error };
+  redirect(`/pembelian/po/${r.id}`);
+}
+
+/** "Pesan lagi": salin PO (pemasok, barang, jumlah, harga) menjadi PO draft baru. */
+export async function salinPO(_prev: Status, form: FormData): Promise<Status> {
+  const izin = await izinkan("owner", "admin");
+  if ("error" in izin) return { error: izin.error };
+  const id = z.string().uuid().safeParse(form.get("id"));
+  if (!id.success) return { error: "Data tidak valid." };
+  const supabase = await createClient();
+  const { data: po } = await supabase.from("purchase_orders").select("supplier_id, catatan, purchase_order_items(id, product_id, qty_pesan_dasar, products(aktif))").eq("id", id.data).maybeSingle();
+  if (!po) return { error: "PO tidak ditemukan." };
+  const aktif = po.purchase_order_items.filter((i) => i.products?.aktif !== false);
+  if (!aktif.length) return { error: "Semua produk di PO ini sudah tidak aktif." };
+  const { data: harga } = await supabase.from("line_costs").select("ref_id, harga_per_unit").eq("ref_type", "po_item").in("ref_id", aktif.map((i) => i.id));
+  const peta = new Map((harga ?? []).map((h) => [h.ref_id, h.harga_per_unit]));
+  const hari = await hariIniUsaha();
+  const r = await simpanPO({ supplier_id: po.supplier_id, tgl: hari, tgl_perkiraan_tiba: null, catatan: po.catatan, items: aktif.map((i) => ({ product_id: i.product_id, qty: i.qty_pesan_dasar, harga: peta.get(i.id) ?? null })) });
+  if ("error" in r) return { error: r.error };
+  redirect(`/pembelian/po/${r.id}`);
 }
 
 export async function pesanPO(_prev: Status, form: FormData): Promise<Status> {
@@ -125,6 +176,12 @@ export async function buatPenerimaan(_prev: Status, form: FormData): Promise<Sta
     if (p.data.ongkos > 0) await supabase.rpc("set_cost", { p_ref_type: "receipt", p_ref_id: gr.id, p_harga: 0, p_biaya_angkut: p.data.ongkos });
   }
   revalidatePath("/pembelian");
+  if (teks(form, "langsung") === "1") {
+    const { error: eK } = await supabase.rpc("confirm_goods_receipt", { p_receipt_id: gr.id });
+    revalidatePath("/stok");
+    if (eK) redirect(`/pembelian/penerimaan/${gr.id}?info=${encodeURIComponent(sebagaiGalat(eK, "Draft tersimpan, tetapi belum bisa dikonfirmasi."))}`);
+    redirect(`/pembelian/penerimaan/${gr.id}?info=${encodeURIComponent("Penerimaan dikonfirmasi. Stok sudah bertambah.")}`);
+  }
   redirect(`/pembelian/penerimaan/${gr.id}`);
 }
 

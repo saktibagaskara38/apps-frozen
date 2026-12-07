@@ -382,6 +382,38 @@ Menu: **Pembelian** (owner, admin, keuangan, gudang). Dua tab: **Pesanan (PO)** 
 
 ![Daftar PO](img/08-pembelian-po.png)
 
+### 9.0 Cara tercepat: restok berulang
+
+Untuk restok rutin, alurnya dibuat supaya kamu hanya mengecek dan menekan tombol:
+
+1. **Saran restok.** Di **Beranda** (owner/admin) dan di atas **Pembelian → Pesanan (PO)** muncul **Perlu restok**: produk di bawah stok minimum, dikelompokkan per pemasok langganan (dari PO atau penerimaan terakhir). Jumlah mengikuti pesanan terakhir, minimal cukup mencapai dua kali stok minimum. Produk yang masih punya PO terbuka tidak disarankan lagi. Tekan **Buat PO draft** (pilih pemasok dulu bila produk belum pernah dibeli).
+
+   ![Saran restok](img/35-saran-restok.png)
+
+2. **Pesan lagi.** Di PO mana pun yang sudah dipesan ada tombol **Pesan lagi (salin PO ini)**: membuat PO draft baru dengan pemasok, barang, jumlah, dan harga yang sama.
+3. **Kirim ke pemasok.** Setelah PO berstatus *Dipesan*, kartu **Kirim ke pemasok** muncul:
+   - **Bagikan dokumen PO**: di HP membuka menu bagikan dengan file **PDF permintaan barang** terlampir (pilih WhatsApp atau aplikasi lain).
+   - **Unduh PDF**: dokumen berisi kop usaha, nomor PO, tujuan pemasok, daftar barang, jumlah, tenggat kirim, dan harga bila diisi.
+   - **Buka WhatsApp dengan teks ini**: pesan singkat siap kirim (boleh diubah). Tautan WhatsApp tidak bisa melampirkan file, jadi untuk PDF pakai tombol Bagikan atau lampirkan manual.
+
+   Aplikasi tidak mengirim otomatis; kamu yang menekan kirim. Nomor telepon pemasok (menu Pemasok) dipakai untuk tombol WhatsApp.
+
+   ![Kirim PO ke pemasok](img/35-po-kirim-pemasok.png)
+
+4. **Terima barang dengan isian otomatis.** Dari PO tekan **Terima barang dari PO ini**. Formulir terisi sendiri:
+   - **Kedaluwarsa** = tanggal terima + **umur simpan** produk (isi umur simpan di data produk).
+   - **Nomor batch** = `SKU-YYMMDD` (ganti bila pemasok mencantumkan nomor batch sendiri).
+   - **Lokasi simpan** = lokasi terakhir yang dipakai produk itu.
+   - **Harga beli** = harga di PO, atau harga penerimaan terakhir (owner/admin).
+   - **Suhu**: satu isian untuk semua barang.
+   - Barang berat tetap tampil **ringkas** satu baris; tekan **Ubah** hanya bila ada yang berbeda. Produk berat variabel tetap terbuka karena beratnya perlu diisi; berat bisa ditempel sekaligus dipisah spasi.
+
+   ![Terima barang cepat](img/35-terima-cepat.png)
+
+5. Tekan **Simpan dan konfirmasi** untuk langsung menambah stok, atau **Simpan sebagai draft** bila masih ada yang perlu dilengkapi. Bila harga beli belum lengkap, konfirmasi ditolak dan draft tetap tersimpan.
+
+Bagian berikut menjelaskan tiap langkah secara rinci.
+
 ### 9.1 Pesanan pembelian (PO), opsional
 
 1. **Pembelian → Pesanan (PO)** lalu tombol **PO baru** (owner, admin).
