@@ -4,7 +4,7 @@ import { Kartu, Lencana, Pesan } from "@/components/ui/kartu";
 import { ambilSesi } from "@/lib/auth/sesi";
 import { formatBerat, formatRupiah, formatTanggal } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { FormBatalFaktur } from "../../aksi-dokumen";
+import { FormBatalFaktur, FormBatalRetur } from "../../aksi-dokumen";
 import { SalinTeks } from "../../salin-teks";
 
 export const metadata = { title: "Faktur" };
@@ -15,10 +15,11 @@ export default async function DetailFaktur({ params }: { params: Promise<{ id: s
   if (sesi.peran === "gudang") notFound();
   const admin = sesi.peran === "owner" || sesi.peran === "admin";
   const supabase = await createClient();
-  const [{ data: f }, { data: saldo }, { data: usaha }] = await Promise.all([
+  const [{ data: f }, { data: saldo }, { data: usaha }, { data: retur }] = await Promise.all([
     supabase.from("invoices").select("*, customers(nama, wa_nomor), invoice_items(id, deskripsi, nomor_batch, qty_dasar, berat_gram, pricing_unit, harga_satuan, jumlah, created_at)").eq("id", id).maybeSingle(),
     supabase.from("v_invoice_balance").select("dibayar, kredit_retur, sisa, hari_terlambat").eq("invoice_id", id).maybeSingle(),
     supabase.from("settings").select("nama_usaha, info_pembayaran").maybeSingle(),
+    supabase.from("sales_returns").select("id, credit_note_nomor, tgl, alasan, total, status").eq("invoice_id", id).order("created_at", { ascending: false }),
   ]);
   if (!f) notFound();
   const batal = f.status === "batal";
@@ -61,6 +62,15 @@ export default async function DetailFaktur({ params }: { params: Promise<{ id: s
           <a href={`/api/faktur/${f.id}/pdf`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-accent-ink">Unduh PDF</a>
           <SalinTeks teks={teksWa} label="Salin teks WhatsApp" />
         </div>
+      )}
+      {admin && !batal && <Link href={`/penjualan/faktur/${f.id}/retur`} className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-sm font-medium">Buat retur</Link>}
+      {!!retur?.length && (
+        <section className="space-y-2"><h2 className="text-lg font-semibold">Retur dan credit note</h2>
+          <Kartu><ul className="divide-y divide-line">{retur.map((r) => (
+            <li key={r.id} className="space-y-2 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-3"><span className="flex-1">{r.credit_note_nomor} · {formatTanggal(r.tgl)} · {r.alasan}</span><span className="tabular-nums">{formatRupiah(Number(r.total))}</span>{r.status === "batal" && <Lencana nada="crit">Batal</Lencana>}</div>
+              {admin && r.status === "aktif" && <FormBatalRetur id={r.id} invoiceId={f.id} />}
+            </li>))}</ul></Kartu></section>
       )}
       {admin && !batal && <FormBatalFaktur id={f.id} />}
     </div>

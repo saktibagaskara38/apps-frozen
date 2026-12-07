@@ -85,3 +85,30 @@ export function SuratJalanPdf({ usaha, sj, pelanggan, baris }: {
     </Document>
   );
 }
+
+export function KuitansiPdf({ usaha, bayar, pelanggan, alokasi }: {
+  usaha: Usaha; bayar: { nomor: string; tgl: string; metode: string; jumlah: number; catatan: string | null };
+  pelanggan: { nama: string }; alokasi: Array<{ nomor_faktur: string; jumlah: number }>;
+}) {
+  return (
+    <Document title={`Kuitansi ${bayar.nomor}`}>
+      <Page size="A5" orientation="landscape" style={gaya.halaman}>
+        <Text style={gaya.judul}>{usaha.nama_usaha}</Text>
+        <Text style={gaya.kecil}>{usaha.alamat}{usaha.telp ? ` · ${usaha.telp}` : ""}</Text>
+        <View style={gaya.blok}>
+          <Text style={{ fontSize: 13, fontFamily: "Helvetica-Bold" }}>KUITANSI {bayar.nomor}</Text>
+          <Text>Tanggal: {formatTanggal(bayar.tgl)}  ·  Metode: {bayar.metode === "tunai" ? "Tunai" : "Transfer"}</Text>
+          <Text>Telah diterima dari: {pelanggan.nama}</Text>
+          <Text style={{ fontSize: 14, fontFamily: "Helvetica-Bold", marginTop: 6 }}>Sejumlah: {formatRupiah(bayar.jumlah)}</Text>
+        </View>
+        {alokasi.length > 0 && (
+          <View style={gaya.blok}>
+            <Text style={{ fontFamily: "Helvetica-Bold" }}>Untuk pembayaran faktur:</Text>
+            {alokasi.map((a, i) => <Text key={i}>- {a.nomor_faktur}: {formatRupiah(a.jumlah)}</Text>)}
+          </View>
+        )}
+        {bayar.catatan ? <View style={gaya.blok}><Text style={gaya.kecil}>Catatan: {bayar.catatan}</Text></View> : null}
+      </Page>
+    </Document>
+  );
+}

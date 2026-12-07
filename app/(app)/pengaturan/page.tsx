@@ -17,6 +17,7 @@ export default async function HalamanPengaturan() {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-semibold">Pengaturan</h1>
         <Link href="/pengaturan/pengguna" className="min-h-11 content-center text-sm font-medium text-accent underline underline-offset-2">Kelola pengguna</Link>
+        <Link href="/pengaturan/templat" className="min-h-11 content-center text-sm font-medium text-accent underline underline-offset-2">Templat pesan</Link>
       </div>
       <FormPengaturan awal={data} />
     </div>

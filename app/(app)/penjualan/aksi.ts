@@ -6,6 +6,7 @@ import { z } from "zod";
 import { galatJalur, izinkan, teks, type Status } from "@/lib/aksi/util";
 import { bacaBeratKg } from "@/lib/format/berat";
 import { createClient } from "@/lib/supabase/server";
+import { beratReturGram, skemaRetur } from "@/lib/validasi/keuangan";
 import { perkiraanBeratGram, skemaOrder, skemaPicking } from "@/lib/validasi/penjualan";
 
 const sebagaiGalat = (e: { message?: string; code?: string } | null, bawaan: string) =>
@@ -170,5 +171,41 @@ export async function batalkanSuratJalan(_prev: Status, form: FormData): Promise
   const { error } = await supabase.rpc("cancel_document", { p_type: "surat_jalan", p_id: id.data, p_alasan: alasan.data });
   if (error) return { error: sebagaiGalat(error, "Gagal membatalkan surat jalan.") };
   revalidatePath(`/penjualan/order/${order.data}`); revalidatePath("/stok");
+  return { ok: true };
+}
+
+export async function buatRetur(_prev: Status, form: FormData): Promise<Status> {
+  const izin = await izinkan("owner", "admin");
+  if ("error" in izin) return { error: izin.error };
+  const p = skemaRetur.safeParse(bacaPayload(form));
+  if (!p.success) return { errors: galatJalur(p.error), error: p.error.issues[0]?.message ?? "Ada isian yang perlu diperbaiki." };
+  const errors: Record<string, string> = {};
+  const items = p.data.items.map((it, i) => {
+    if (it.qty === 0) return null;
+    const b = beratReturGram(it.berat_text);
+    if (b.galat) errors[`items.${i}.berat_text`] = b.galat;
+    return { invoice_item_id: it.invoice_item_id, qty_dasar: it.qty, berat_gram: b.gram ?? undefined, nasib: it.nasib };
+  }).filter((x) => x !== null);
+  if (Object.keys(errors).length) return { errors, error: "Ada berat yang tidak valid." };
+  if (!items.length) return { error: "Isi jumlah retur minimal satu barang." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_sales_return", { p_invoice: p.data.invoice_id, p_alasan: p.data.alasan, p_items: items, p_catatan: p.data.catatan ?? undefined });
+  if (error) return { error: sebagaiGalat(error, "Gagal membuat retur.") };
+  revalidatePath(`/penjualan/faktur/${p.data.invoice_id}`); revalidatePath("/stok"); revalidatePath("/piutang");
+  redirect(`/penjualan/faktur/${p.data.invoice_id}`);
+}
+
+export async function batalkanRetur(_prev: Status, form: FormData): Promise<Status> {
+  const izin = await izinkan("owner", "admin");
+  if ("error" in izin) return { error: izin.error };
+  const id = z.string().uuid().safeParse(form.get("id"));
+  const inv = z.string().uuid().safeParse(form.get("invoice_id"));
+  const alasan = z.string().trim().min(3, "Alasan wajib diisi (minimal 3 karakter)").max(300).safeParse(form.get("alasan"));
+  if (!id.success || !inv.success) return { error: "Data tidak valid." };
+  if (!alasan.success) return { errors: { alasan: alasan.error.issues[0]?.message ?? "Alasan wajib diisi" } };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cancel_document", { p_type: "retur", p_id: id.data, p_alasan: alasan.data });
+  if (error) return { error: sebagaiGalat(error, "Gagal membatalkan retur.") };
+  revalidatePath(`/penjualan/faktur/${inv.data}`); revalidatePath("/stok");
   return { ok: true };
 }
