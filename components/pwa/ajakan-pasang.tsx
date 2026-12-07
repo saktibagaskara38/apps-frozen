@@ -38,7 +38,7 @@ export function AjakanPasang() {
   const Ikon = perangkat === "desktop" ? Monitor : Smartphone;
 
   return (
-    <section aria-label="Pasang aplikasi" className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
+    <section aria-label="Pasang aplikasi" className="kaca rounded-3xl p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-t"><Ikon size={20} strokeWidth={1.75} aria-hidden /></span>
         <div className="min-w-0 flex-1">

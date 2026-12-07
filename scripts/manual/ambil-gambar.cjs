@@ -10,6 +10,7 @@ const BASE = "http://localhost:3100";
 const pool = new Pool({ host: "127.0.0.1", user: "mock", password: "mock", database: "frozen" });
 const one = async (sql) => (await pool.query(sql)).rows[0]?.id;
 const filter = process.argv[2] || "";
+const SAJA = process.env.SAJA ? process.env.SAJA.split(",") : null;
 
 async function masuk(browser, email, vp, extra = {}) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, locale: "id-ID", ...extra });
@@ -24,6 +25,7 @@ async function masuk(browser, email, vp, extra = {}) {
 
 async function foto(page, rute, nama, { penuh = false, tunggu = 600, aksi } = {}) {
   if (filter && !nama.startsWith(filter)) return;
+  if (SAJA && !SAJA.includes(nama)) return;
   if (rute) await page.goto(BASE + rute, { waitUntil: "networkidle" });
   if (aksi) await aksi(page);
   await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
@@ -115,30 +117,43 @@ async function foto(page, rute, nama, { penuh = false, tunggu = 600, aksi } = {}
   // --- HP (390 px, penuh halaman) ---
   const hp = { isMobile: true, hasTouch: true };
   ({ ctx, page } = await masuk(browser, "rina@belujaya.example", HP, hp));
-  await foto(page, "/", "33-hp-owner-beranda", { penuh: true });
-  await foto(page, "/stok", "33-hp-owner-stok", { penuh: true });
-  await foto(page, "/lainnya", "17-lainnya", { penuh: true });
-  await foto(page, "/lainnya", "30-hp-lainnya", { penuh: true });
-  await foto(page, "/penjualan/order/baru", "30-hp-order-baru", { penuh: true });
+  await foto(page, "/", "33-hp-owner-beranda", {});
+  await foto(page, "/stok", "33-hp-owner-stok", {});
+  await foto(page, "/lainnya", "17-lainnya", {});
+  await foto(page, "/lainnya", "30-hp-lainnya", {});
+  await foto(page, "/penjualan/order/baru", "30-hp-order-baru", {});
   await ctx.close();
   ({ ctx, page } = await masuk(browser, "dedi@belujaya.example", HP, hp));
-  await foto(page, "/", "30-hp-sales-beranda", { penuh: true });
-  await foto(page, "/penjualan", "30-hp-sales-penjualan", { penuh: true });
+  await foto(page, "/", "30-hp-sales-beranda", {});
+  await foto(page, "/penjualan", "30-hp-sales-penjualan", {});
   await ctx.close();
   ({ ctx, page } = await masuk(browser, "agus@belujaya.example", HP, hp));
-  await foto(page, "/", "31-hp-gudang-beranda", { penuh: true });
-  await foto(page, "/stok", "31-hp-gudang-stok", { penuh: true });
+  await foto(page, "/", "31-hp-gudang-beranda", {});
+  await foto(page, "/stok", "31-hp-gudang-stok", {});
   await ctx.close();
   ({ ctx, page } = await masuk(browser, "bagas@belujaya.example", { width: 820, height: 1100 }));
-  await foto(page, "/", "32-tablet-keuangan-beranda", { penuh: true });
-  await foto(page, "/piutang", "32-tablet-keuangan-piutang", { penuh: true });
+  await foto(page, "/", "32-tablet-keuangan-beranda", {});
+  await foto(page, "/piutang", "32-tablet-keuangan-piutang", {});
+  await ctx.close();
+
+
+  // --- Tambahan: kondisi khusus ---
+  ({ ctx, page } = await masuk(browser, "rina@belujaya.example", D));
+  await foto(page, `/pembelian?t=terima`, "08-pembelian-terima");
+  await foto(page, `/laporan?r=aging`, "15-laporan-piutang");
+  await foto(page, "/stok", "07-stok-filter", { aksi: async (p) => { const s = p.locator("select").first(); if (await s.count()) await s.selectOption({ index: 1 }).catch(() => {}); } });
+  await foto(page, "/", "20-penukar-peran", { aksi: async (p) => { await p.getByLabel("Lihat sebagai").focus().catch(() => {}); } });
+  await foto(page, "/", "22-kembali-owner", { aksi: async (p) => { await p.getByLabel("Lihat sebagai").selectOption("sales").catch(() => {}); await p.waitForTimeout(2500); } });
+  await foto(page, "/pengaturan/pengguna", "24-pengguna-daftar", { penuh: true });
+  await foto(page, "/pengaturan/pengguna", "24-tambah-pengguna-isi", { aksi: async (p) => { await p.getByLabel(/^Nama/).first().fill("Maya Anggraini").catch(() => {}); await p.getByLabel(/^Email/).first().fill("maya@belujaya.example").catch(() => {}); await p.getByLabel(/Peran/).last().selectOption("sales").catch(() => {}); } });
+  await foto(page, "/penjualan/order/baru", "04-order-baru-terisi", { aksi: async (p) => { await p.locator("select").first().selectOption({ index: 1 }); await p.locator("select").nth(1).selectOption({ index: 1 }); await p.locator("input[inputmode=numeric],input[type=number]").first().fill("5").catch(() => {}); } });
   await ctx.close();
 
   // --- Halaman masuk (tanpa sesi) ---
   for (const [vp, nama, extra] of [[D, "01-masuk", {}], [HP, "01-masuk-hp", hp]]) {
     const c = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, ...extra });
     const p = await c.newPage();
-    await foto(p, "/masuk", nama, { penuh: nama === "01-masuk-hp" });
+    await foto(p, "/masuk", nama);
     await c.close();
   }
   await browser.close();
