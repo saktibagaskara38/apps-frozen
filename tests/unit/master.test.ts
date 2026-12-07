@@ -52,3 +52,53 @@ describe("validasi pelanggan", () => {
   });
   it("menolak limit negatif", () => expect(skemaPelanggan.safeParse({ ...dasar, limit_kredit: "-1" }).success).toBe(false));
 });
+
+import { bacaBeratKg } from "@/lib/format/berat";
+import { periksaBeratItem, skemaPenerimaan, skemaPO } from "@/lib/validasi/pembelian";
+
+describe("daftar berat karton", () => {
+  it("membaca kg dengan koma, titik, dan baris baru menjadi gram", () => {
+    expect(bacaBeratKg("10,2\n9.85 11\n12,000kg")).toEqual({ gram: [10200, 9850, 11000, 12000], galat: null });
+  });
+  it("menolak teks, nol, dan berat tak masuk akal", () => {
+    expect(bacaBeratKg("10,2 abc").galat).toMatch(/bukan angka/);
+    expect(bacaBeratKg("0").galat).toMatch(/lebih dari 0/);
+    expect(bacaBeratKg("500").galat).toMatch(/terlalu besar/);
+  });
+  it("jumlah berat harus sama dengan karton diterima (dikurangi ditolak)", () => {
+    const dasar = { qty_diterima_dasar: 3, qty_ditolak_dasar: 1, berat_text: "10 11" };
+    expect(periksaBeratItem("catch_weight", dasar)).toEqual({ gram: [10000, 11000], galat: null });
+    expect(periksaBeratItem("catch_weight", { ...dasar, berat_text: "10" }).galat).toMatch(/2 karton/);
+    expect(periksaBeratItem("fixed", { ...dasar, berat_text: "" })).toEqual({ gram: null, galat: null });
+  });
+});
+
+describe("validasi pembelian", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  it("PO menolak produk kembar dan daftar kosong", () => {
+    const dasar = { supplier_id: id, tgl: "2026-12-07", tgl_perkiraan_tiba: "", catatan: "", items: [{ product_id: id, qty: "5", harga: "" }] };
+    expect(skemaPO.safeParse(dasar).success).toBe(true);
+    expect(skemaPO.safeParse({ ...dasar, items: [] }).success).toBe(false);
+    expect(skemaPO.safeParse({ ...dasar, items: [dasar.items[0], dasar.items[0]] }).success).toBe(false);
+  });
+  const item = { product_id: id, nomor_batch: "B1", tgl_produksi: "", tgl_kedaluwarsa: "2027-06-01", suhu_terima_c: "-19,5", kondisi_kemasan: "baik", location_id: id, qty_diterima_dasar: "10", qty_ditolak_dasar: "0", berat_text: "", harga: "" };
+  const terima = { supplier_id: id, tgl: "2026-12-07", ongkos: "", items: [item] };
+  it("penerimaan membaca suhu berkoma dan menolak ditolak > datang", () => {
+    const r = skemaPenerimaan.parse(terima);
+    expect(r.items[0]?.suhu_terima_c).toBe(-19.5);
+    expect(skemaPenerimaan.safeParse({ ...terima, items: [{ ...item, qty_ditolak_dasar: "11" }] }).success).toBe(false);
+  });
+  it("penerimaan menolak kedaluwarsa sebelum produksi dan batch kosong", () => {
+    expect(skemaPenerimaan.safeParse({ ...terima, items: [{ ...item, tgl_produksi: "2027-07-01" }] }).success).toBe(false);
+    expect(skemaPenerimaan.safeParse({ ...terima, items: [{ ...item, nomor_batch: " " }] }).success).toBe(false);
+  });
+});
+
+import { hariIniDi } from "@/lib/format/tanggal-lokal";
+describe("tanggal lokal usaha", () => {
+  it("memakai zona waktu usaha, bukan UTC", () => {
+    const t = new Date("2026-12-07T20:00:00Z"); // 03:00 WIB tanggal 8
+    expect(hariIniDi("Asia/Jakarta", t)).toBe("2026-12-08");
+    expect(hariIniDi("UTC", t)).toBe("2026-12-07");
+  });
+});

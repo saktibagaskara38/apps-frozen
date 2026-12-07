@@ -20,7 +20,7 @@ declare
   u_gudang uuid := '00000000-0000-0000-0000-000000000003'; u_sales1 uuid := '00000000-0000-0000-0000-000000000004';
   u_sales2 uuid := '00000000-0000-0000-0000-000000000005'; u_keu uuid := '00000000-0000-0000-0000-000000000006';
   p1 uuid; p2 uuid; sup uuid; c1 uuid; c2 uuid; loc uuid; locq uuid; pl uuid;
-  gr1 uuid; gr2 uuid; gr3 uuid; ba uuid; bb uuid; bc uuid;
+  gr1 uuid; gr2 uuid; gr3 uuid; gr4 uuid; ba uuid; bb uuid; bc uuid;
   o1 uuid; oi1 uuid; oi2 uuid; dn uuid; inv uuid; pay uuid; ret uuid; inv_nomor text;
   v bigint; v2 bigint; r jsonb; n int; picks jsonb; cartons uuid[]; w1 int; w2 int; ow int;
   rp text; n1 text; n2 text; pay2 uuid; c3 uuid; o2 uuid; oi3 uuid; dn2 uuid; inv2 uuid; o3 uuid; ri uuid; lim uuid;
@@ -305,6 +305,23 @@ begin
   perform tst.as_su();
   perform tst.ok((select saldo_dasar from v_stock_balance where batch_id = ba) = 72, 'pembatalan surat jalan mengembalikan stok batch A');
   perform tst.ok((select status from sales_orders where id = o2) = 'disetujui', 'order kembali disetujui');
+
+  -- ===== Penerimaan sebagian ditolak, dibuat gudang, harga diisi admin =====
+  perform tst.as_user(u_gudang);
+  insert into goods_receipts (supplier_id) values (sup) returning id into gr4;
+  insert into goods_receipt_items (receipt_id, product_id, nomor_batch, tgl_kedaluwarsa, suhu_terima_c, kondisi_kemasan, location_id, qty_diterima_dasar, qty_ditolak_dasar)
+    values (gr4, p1, 'UJI-TOLAK', today_local() + 60, -12.0, 'rusak', loc, 20, 5) returning id into lim;
+  perform tst.ok((select count(*) from line_costs) = 0, 'gudang tidak melihat harga beli');
+  perform tst.ok(tst.fails(format('select confirm_goods_receipt(%L)', gr4)), 'konfirmasi tanpa harga beli ditolak');
+  perform tst.ok(tst.fails(format('select set_cost(''receipt_item'', %L, 9000)', lim)), 'gudang tidak bisa mengisi harga beli');
+  perform tst.as_user(u_admin);
+  perform set_cost('receipt_item', lim, 9000);
+  perform tst.as_user(u_gudang);
+  perform confirm_goods_receipt(gr4);
+  perform tst.as_su();
+  perform tst.ok((select sum(m.qty_dasar) from stock_movements m join batches b on b.id = m.batch_id where b.nomor_batch = 'UJI-TOLAK') = 15, 'stok = diterima dikurangi ditolak (15)');
+  perform tst.ok((select catatan_terima from batches where nomor_batch = 'UJI-TOLAK') like '%Kemasan rusak%', 'kemasan rusak ditandai di batch');
+  perform tst.ok((select hpp_total from line_costs where ref_type = 'receipt' and ref_id = gr4) = 15 * 9000, 'tagihan pemasok = barang yang diterima (135.000)');
 
   -- ===== Master data: siapa boleh mengubah =====
   perform tst.as_user(u_admin);

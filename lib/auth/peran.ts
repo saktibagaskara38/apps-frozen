@@ -27,9 +27,9 @@ const SEMUA = PERAN;
 export const NAV: readonly ItemNav[] = [
   { href: "/", label: "Beranda", ikon: "beranda", peran: SEMUA },
   { href: "/penjualan", label: "Penjualan", ikon: "penjualan", peran: SEMUA, fase: 5 },
-  { href: "/stok", label: "Stok", ikon: "stok", peran: SEMUA, fase: 4 },
+  { href: "/stok", label: "Stok", ikon: "stok", peran: SEMUA },
   { href: "/piutang", label: "Piutang", ikon: "piutang", peran: ["owner", "admin", "keuangan", "sales"], fase: 6 },
-  { href: "/pembelian", label: "Pembelian", ikon: "pembelian", peran: ["owner", "admin", "keuangan", "gudang"], fase: 4 },
+  { href: "/pembelian", label: "Pembelian", ikon: "pembelian", peran: ["owner", "admin", "keuangan", "gudang"] },
   { href: "/produk", label: "Produk", ikon: "produk", peran: SEMUA },
   { href: "/pelanggan", label: "Pelanggan", ikon: "pelanggan", peran: SEMUA },
   { href: "/pemasok", label: "Pemasok", ikon: "pemasok", peran: ["owner", "admin", "keuangan", "gudang"] },

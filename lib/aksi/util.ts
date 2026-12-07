@@ -11,6 +11,13 @@ export function galatDari(err: ZodError): Record<string, string> {
 }
 
 /** Sesi bila peran diizinkan, kalau tidak pesan galat. Server tetap menolak walau tombol disembunyikan. */
+/** Seperti galatDari, tetapi menyimpan jalur lengkap, mis. "items.0.qty", untuk formulir berbaris. */
+export function galatJalur(err: ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const i of err.issues) out[i.path.join(".") || "_"] ??= i.message;
+  return out;
+}
+
 export async function izinkan(...peran: Peran[]): Promise<{ sesi: Sesi } | { error: string }> {
   const sesi = await ambilSesi();
   if (!peran.includes(sesi.peran)) return { error: "Anda tidak punya hak untuk tindakan ini." };
