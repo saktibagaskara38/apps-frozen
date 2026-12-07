@@ -11,7 +11,7 @@ export const NAMA_PERAN: Record<Peran, string> = {
 
 export type IkonNav =
   | "beranda" | "penjualan" | "stok" | "piutang" | "pembelian" | "produk"
-  | "pelanggan" | "pemasok" | "biaya" | "laporan" | "pengaturan";
+  | "pelanggan" | "pemasok" | "gudang" | "harga" | "biaya" | "laporan" | "pengaturan";
 
 export type ItemNav = {
   href: string;
@@ -30,9 +30,11 @@ export const NAV: readonly ItemNav[] = [
   { href: "/stok", label: "Stok", ikon: "stok", peran: SEMUA, fase: 4 },
   { href: "/piutang", label: "Piutang", ikon: "piutang", peran: ["owner", "admin", "keuangan", "sales"], fase: 6 },
   { href: "/pembelian", label: "Pembelian", ikon: "pembelian", peran: ["owner", "admin", "keuangan", "gudang"], fase: 4 },
-  { href: "/produk", label: "Produk", ikon: "produk", peran: SEMUA, fase: 3 },
-  { href: "/pelanggan", label: "Pelanggan", ikon: "pelanggan", peran: SEMUA, fase: 3 },
-  { href: "/pemasok", label: "Pemasok", ikon: "pemasok", peran: ["owner", "admin", "keuangan", "gudang"], fase: 3 },
+  { href: "/produk", label: "Produk", ikon: "produk", peran: SEMUA },
+  { href: "/pelanggan", label: "Pelanggan", ikon: "pelanggan", peran: SEMUA },
+  { href: "/pemasok", label: "Pemasok", ikon: "pemasok", peran: ["owner", "admin", "keuangan", "gudang"] },
+  { href: "/daftar-harga", label: "Daftar harga", ikon: "harga", peran: ["owner", "admin", "keuangan"] },
+  { href: "/gudang", label: "Gudang", ikon: "gudang", peran: ["owner", "admin"] },
   { href: "/biaya", label: "Biaya", ikon: "biaya", peran: ["owner", "admin", "keuangan"], fase: 7 },
   { href: "/laporan", label: "Laporan", ikon: "laporan", peran: ["owner", "admin", "keuangan"], fase: 7 },
   { href: "/pengaturan", label: "Pengaturan", ikon: "pengaturan", peran: ["owner"] },

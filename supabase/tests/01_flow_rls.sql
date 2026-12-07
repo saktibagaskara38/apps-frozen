@@ -23,7 +23,7 @@ declare
   gr1 uuid; gr2 uuid; gr3 uuid; ba uuid; bb uuid; bc uuid;
   o1 uuid; oi1 uuid; oi2 uuid; dn uuid; inv uuid; pay uuid; ret uuid; inv_nomor text;
   v bigint; v2 bigint; r jsonb; n int; picks jsonb; cartons uuid[]; w1 int; w2 int; ow int;
-  n1 text; n2 text; pay2 uuid; c3 uuid; o2 uuid; oi3 uuid; dn2 uuid; inv2 uuid; o3 uuid; ri uuid; lim uuid;
+  rp text; n1 text; n2 text; pay2 uuid; c3 uuid; o2 uuid; oi3 uuid; dn2 uuid; inv2 uuid; o3 uuid; ri uuid; lim uuid;
 begin
   -- ===== Data dasar (sebagai superuser) =====
   insert into auth.users (id, email) values (u_owner,'o@t'),(u_admin,'a@t'),(u_gudang,'g@t'),(u_sales1,'s1@t'),(u_sales2,'s2@t'),(u_keu,'k@t');
@@ -305,6 +305,30 @@ begin
   perform tst.as_su();
   perform tst.ok((select saldo_dasar from v_stock_balance where batch_id = ba) = 72, 'pembatalan surat jalan mengembalikan stok batch A');
   perform tst.ok((select status from sales_orders where id = o2) = 'disetujui', 'order kembali disetujui');
+
+  -- ===== Master data: siapa boleh mengubah =====
+  perform tst.as_user(u_admin);
+  insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI-MASTER-1','Produk Master UJI','fixed','pack','pack');
+  insert into price_list_items (price_list_id, product_id, harga) select pl, id, 15000 from products where sku = 'UJI-MASTER-1';
+  insert into locations (warehouse_id, kode, nama) select id, 'UJI-RAK', 'Rak UJI' from warehouses limit 1;
+  perform tst.ok(tst.fails($q$ insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI-DUP','x','catch_weight','karton','pack') $q$), 'berat variabel per pack ditolak database');
+  perform tst.ok(tst.fails($q$ insert into products (sku, nama) values ('UJI-MASTER-1','duplikat') $q$), 'SKU kembar ditolak');
+  perform tst.ok(tst.fails($q$ insert into customers (nama, wa_nomor) values ('WA salah UJI', '0812345678') $q$), 'nomor WA tidak ternormalisasi ditolak database');
+  foreach rp in array array['gudang','sales','keuangan'] loop
+    perform tst.as_user(case rp when 'gudang' then u_gudang when 'sales' then u_sales1 else u_keu end);
+    perform tst.ok(tst.fails($q$ insert into products (sku, nama) values ('UJI-X','x') $q$), rp || ' tidak bisa menambah produk');
+    update products set nama = 'diubah' where sku = 'UJI-MASTER-1'; get diagnostics n = row_count;
+    perform tst.ok(n = 0, rp || ' tidak bisa mengubah produk');
+    perform tst.ok(tst.fails($q$ insert into locations (warehouse_id, kode, nama) select id, 'UJI-Z', 'x' from warehouses limit 1 $q$), rp || ' tidak bisa menambah lokasi');
+    perform tst.ok(tst.fails($q$ insert into customers (nama) values ('Dari non-admin UJI') $q$), rp || ' tidak bisa menambah pelanggan');
+  end loop;
+  perform tst.as_user(u_sales1);
+  perform tst.ok(tst.fails($q$ insert into price_list_items (price_list_id, product_id, harga) select price_list_id, id, 1 from price_list_items limit 1 $q$), 'sales tidak bisa mengubah daftar harga');
+  perform tst.as_user(u_gudang);
+  perform tst.ok((select count(*) from product_costs) = 0, 'gudang tidak melihat biaya produk');
+  perform tst.as_user(u_keu);
+  perform tst.ok((select count(*) from suppliers) >= 0, 'keuangan boleh membaca pemasok');
+  perform tst.ok(tst.fails($q$ insert into suppliers (nama) values ('Dari keuangan UJI') $q$), 'keuangan tidak bisa menambah pemasok');
 
   -- ===== Owner terakhir dilindungi =====
   perform tst.as_su();

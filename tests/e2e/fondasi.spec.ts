@@ -33,3 +33,10 @@ test("masuk dengan isian kosong menampilkan pesan galat berbahasa Indonesia", as
   await page.getByRole("button", { name: /masuk/i }).click();
   await expect(page.getByText(/wajib diisi|tidak valid/i).first()).toBeVisible();
 });
+
+for (const jalur of ["/produk", "/produk/baru", "/produk/impor", "/pelanggan", "/pemasok", "/gudang", "/daftar-harga", "/pengaturan"]) {
+  test(`halaman master ${jalur} tertutup bagi yang belum masuk`, async ({ page }) => {
+    await page.goto(jalur);
+    await expect(page).toHaveURL(/\/masuk\?lanjut=/);
+  });
+}
