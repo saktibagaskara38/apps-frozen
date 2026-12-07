@@ -7,7 +7,7 @@ export const metadata = { title: "Ganti kata sandi" };
 export default async function GantiSandi() {
   const sesi = await ambilSesi();
   return (
-    <div className="space-y-6">
+    <div className="mx-auto my-auto w-full max-w-md space-y-6 px-4 py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
       <div>
         <h1 className="text-2xl font-semibold">Ganti kata sandi</h1>
         <p className="text-muted">{sesi.email}</p>

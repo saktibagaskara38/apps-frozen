@@ -1,12 +1,13 @@
 import localFont from "next/font/local";
 
-export const plexSans = localFont({
-  variable: "--font-plex-sans",
+export const inter = localFont({
+  variable: "--font-inter",
   display: "swap",
   src: [
-    { path: "./fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/ibm-plex-sans-latin-500-normal.woff2", weight: "500" },
-    { path: "./fonts/ibm-plex-sans-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/inter-latin-400-normal.woff2", weight: "400" },
+    { path: "./fonts/inter-latin-500-normal.woff2", weight: "500" },
+    { path: "./fonts/inter-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/inter-latin-700-normal.woff2", weight: "700" },
   ],
 });
 

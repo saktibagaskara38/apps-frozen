@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 export const kelasIsian =
-  "block w-full min-h-11 rounded-md border border-line bg-surface px-3 text-base text-ink placeholder:text-muted aria-[invalid=true]:border-crit";
+  "block w-full min-h-11 rounded-xl border border-line bg-surface px-3 text-base text-ink placeholder:text-muted focus:border-accent focus:shadow-[0_0_0_3px_var(--ring)] focus:outline-none aria-[invalid=true]:border-crit";
 
 type FieldProps = {
   id: string;
