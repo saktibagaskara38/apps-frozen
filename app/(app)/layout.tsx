@@ -8,10 +8,10 @@ import { ambilSesi } from "@/lib/auth/sesi";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const sesi = await ambilSesi();
-  if (sesi.harusGantiSandi) redirect("/ganti-sandi");
   const supabase = await createClient();
-  const { data: usaha } = await supabase.from("settings").select("nama_usaha").maybeSingle();
+  // Sesi dan nama usaha dibaca bersamaan, bukan berurutan.
+  const [sesi, { data: usaha }] = await Promise.all([ambilSesi(), supabase.from("settings").select("nama_usaha").maybeSingle()]);
+  if (sesi.harusGantiSandi) redirect("/ganti-sandi");
   const namaUsaha = usaha?.nama_usaha ?? "Nama Usaha";
   const items = navUntuk(sesi.peran);
 

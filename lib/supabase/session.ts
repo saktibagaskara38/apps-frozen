@@ -23,16 +23,18 @@ export async function updateSession(request: NextRequest) {
       },
     },
   });
-  const { data } = await supabase.auth.getUser();
+  // getClaims memverifikasi tanda tangan JWT secara lokal (kunci publik di-cache), tanpa panggilan jaringan per klik.
+  const { data } = await supabase.auth.getClaims();
+  const masuk = Boolean(data?.claims?.sub);
   const path = request.nextUrl.pathname;
 
-  if (!data.user && !jalurPublik(path)) {
+  if (!masuk && !jalurPublik(path)) {
     const to = request.nextUrl.clone();
     to.pathname = "/masuk";
     to.search = path === "/" ? "" : `?lanjut=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(to);
   }
-  if (data.user && path === "/masuk") {
+  if (masuk && path === "/masuk") {
     const to = request.nextUrl.clone();
     to.pathname = "/";
     to.search = "";
