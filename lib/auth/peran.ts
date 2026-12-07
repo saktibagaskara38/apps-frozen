@@ -35,8 +35,8 @@ export const NAV: readonly ItemNav[] = [
   { href: "/pemasok", label: "Pemasok", ikon: "pemasok", peran: ["owner", "admin", "keuangan", "gudang"] },
   { href: "/daftar-harga", label: "Daftar harga", ikon: "harga", peran: ["owner", "admin", "keuangan"] },
   { href: "/gudang", label: "Gudang", ikon: "gudang", peran: ["owner", "admin"] },
-  { href: "/biaya", label: "Biaya", ikon: "biaya", peran: ["owner", "admin", "keuangan"], fase: 7 },
-  { href: "/laporan", label: "Laporan", ikon: "laporan", peran: ["owner", "admin", "keuangan"], fase: 7 },
+  { href: "/biaya", label: "Biaya", ikon: "biaya", peran: ["owner", "admin", "keuangan"] },
+  { href: "/laporan", label: "Laporan", ikon: "laporan", peran: ["owner", "admin", "keuangan"] },
   { href: "/pengaturan", label: "Pengaturan", ikon: "pengaturan", peran: ["owner"] },
 ];
 
