@@ -1,104 +1,131 @@
 @import "tailwindcss";
 
-/* Tema "Glacier": terang, lega, aksen teal. Token dipakai lewat kelas Tailwind (bg-surface, text-muted, dst.). */
+/* Tema "Colony Glass": hijau hutan + oranye, panel kaca (Liquid Glass) di atas latar gradasi lembut.
+   Token dipakai lewat kelas Tailwind (bg-surface, text-muted, dst.). */
 :root {
-  --bg: #f3f7f9;
-  --surface: #ffffff;
-  --ink: #0f2a37;
-  --muted: #566d7a;
-  --line: #e1e9ee;
-  --accent: #0b7a99;
+  --bg: #e9f1e8;
+  --bg-grad: radial-gradient(60% 50% at 8% 0%, rgba(30, 90, 71, 0.22), transparent 70%),
+    radial-gradient(50% 45% at 100% 8%, rgba(242, 140, 27, 0.2), transparent 70%),
+    radial-gradient(60% 50% at 70% 100%, rgba(63, 160, 150, 0.22), transparent 70%),
+    linear-gradient(160deg, #e3f2ea 0%, #eef0e2 52%, #ddede7 100%);
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-solid: #f8fbf7;
+  --glass-line: rgba(255, 255, 255, 0.82);
+  --ink: #12261f;
+  --muted: #4f665c;
+  --line: rgba(30, 90, 71, 0.14);
+  --accent: #1e5a47;
   --accent-ink: #ffffff;
-  --accent-t: #0b6e8a;
-  --accent-soft: #e2f3f8;
-  --ring: rgba(11, 122, 153, 0.18);
+  --accent-t: #1e5a47;
+  --accent-soft: rgba(30, 90, 71, 0.12);
+  --orange: #f28c1b;
+  --orange-ink: #3a1f00;
+  --ring: rgba(30, 90, 71, 0.22);
   --ok: #17794a;
-  --ok-bg: #e4f5ec;
-  --warn: #9a5b00;
-  --warn-bg: #fdf0d9;
+  --ok-bg: rgba(23, 121, 74, 0.13);
+  --warn: #8a4f00;
+  --warn-bg: rgba(242, 140, 27, 0.18);
   --crit: #b42318;
-  --crit-bg: #fde7e4;
-  --mute-bg: #edf2f5;
-  --thead: #f7fafb;
-  --hover: #f5f9fb;
-  --c0: #0b7a99;
-  --c1: #8fd3e6;
-  --c2: #f0a93b;
-  --c3: #8fa3af;
-  --s0: #cbd8df;
+  --crit-bg: rgba(180, 35, 24, 0.12);
+  --mute-bg: rgba(30, 90, 71, 0.08);
+  --thead: rgba(30, 90, 71, 0.06);
+  --hover: rgba(30, 90, 71, 0.07);
+  --c0: #1e5a47;
+  --c1: #8fcfb4;
+  --c2: #f28c1b;
+  --c3: #8aa095;
+  --s0: #cfdcd4;
   --s1: #f3cf86;
   --s2: #e08e0b;
   --s3: #c9372c;
-  --sh-card: 0 1px 2px rgba(15, 42, 55, 0.05), 0 12px 32px rgba(15, 42, 55, 0.06);
+  --blur: blur(22px) saturate(1.7);
+  --sh-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 34px rgba(30, 90, 71, 0.12);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #0b1317;
-  --surface: #111b21;
-  --ink: #e6eef2;
-  --muted: #94a6b1;
-  --line: #243139;
-  --accent: #4fb3cf;
-  --accent-ink: #0b1317;
-  --accent-t: #6cc5dd;
-  --accent-soft: rgba(79, 179, 207, 0.14);
-  --ring: rgba(79, 179, 207, 0.28);
+  --bg: #0b1512;
+  --bg-grad: radial-gradient(60% 50% at 8% 0%, rgba(63, 160, 120, 0.2), transparent 70%),
+    radial-gradient(50% 45% at 100% 8%, rgba(242, 140, 27, 0.14), transparent 70%),
+    linear-gradient(160deg, #0b1512 0%, #0e1a16 55%, #0a1311 100%);
+  --surface: rgba(24, 40, 34, 0.62);
+  --surface-solid: #14231e;
+  --glass-line: rgba(255, 255, 255, 0.12);
+  --ink: #e8f2ed;
+  --muted: #9bb2a8;
+  --line: rgba(255, 255, 255, 0.12);
+  --accent: #5fc79e;
+  --accent-ink: #08201a;
+  --accent-t: #7fd9b6;
+  --accent-soft: rgba(95, 199, 158, 0.16);
+  --orange: #f5a042;
+  --orange-ink: #2a1600;
+  --ring: rgba(95, 199, 158, 0.3);
   --ok: #4cc38a;
-  --ok-bg: rgba(76, 195, 138, 0.14);
+  --ok-bg: rgba(76, 195, 138, 0.16);
   --warn: #f0b24a;
-  --warn-bg: rgba(240, 178, 74, 0.14);
+  --warn-bg: rgba(240, 178, 74, 0.16);
   --crit: #ff7a70;
-  --crit-bg: rgba(255, 122, 112, 0.14);
-  --mute-bg: #1a252b;
-  --thead: #0e171c;
-  --hover: #162127;
-  --c0: #4fb3cf;
-  --c1: #2a7a92;
+  --crit-bg: rgba(255, 122, 112, 0.16);
+  --mute-bg: rgba(255, 255, 255, 0.07);
+  --thead: rgba(255, 255, 255, 0.05);
+  --hover: rgba(255, 255, 255, 0.06);
+  --c0: #5fc79e;
+  --c1: #2f7a5f;
   --c2: #f0b24a;
-  --c3: #6c7f8a;
-  --s0: #3a4a53;
+  --c3: #6f8a7e;
+  --s0: #3a4f46;
   --s1: #8a6d1e;
   --s2: #e0a21b;
   --s3: #f0615a;
-  --sh-card: none;
+  --sh-card: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 34px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b1317;
-    --surface: #111b21;
-    --ink: #e6eef2;
-    --muted: #94a6b1;
-    --line: #243139;
-    --accent: #4fb3cf;
-    --accent-ink: #0b1317;
-    --accent-t: #6cc5dd;
-    --accent-soft: rgba(79, 179, 207, 0.14);
-    --ring: rgba(79, 179, 207, 0.28);
+    --bg: #0b1512;
+    --bg-grad: radial-gradient(60% 50% at 8% 0%, rgba(63, 160, 120, 0.2), transparent 70%),
+      radial-gradient(50% 45% at 100% 8%, rgba(242, 140, 27, 0.14), transparent 70%),
+      linear-gradient(160deg, #0b1512 0%, #0e1a16 55%, #0a1311 100%);
+    --surface: rgba(24, 40, 34, 0.62);
+    --surface-solid: #14231e;
+    --glass-line: rgba(255, 255, 255, 0.12);
+    --ink: #e8f2ed;
+    --muted: #9bb2a8;
+    --line: rgba(255, 255, 255, 0.12);
+    --accent: #5fc79e;
+    --accent-ink: #08201a;
+    --accent-t: #7fd9b6;
+    --accent-soft: rgba(95, 199, 158, 0.16);
+    --orange: #f5a042;
+    --orange-ink: #2a1600;
+    --ring: rgba(95, 199, 158, 0.3);
     --ok: #4cc38a;
-    --ok-bg: rgba(76, 195, 138, 0.14);
+    --ok-bg: rgba(76, 195, 138, 0.16);
     --warn: #f0b24a;
-    --warn-bg: rgba(240, 178, 74, 0.14);
+    --warn-bg: rgba(240, 178, 74, 0.16);
     --crit: #ff7a70;
-    --crit-bg: rgba(255, 122, 112, 0.14);
-    --mute-bg: #1a252b;
-    --thead: #0e171c;
-    --hover: #162127;
-    --c0: #4fb3cf;
-    --c1: #2a7a92;
+    --crit-bg: rgba(255, 122, 112, 0.16);
+    --mute-bg: rgba(255, 255, 255, 0.07);
+    --thead: rgba(255, 255, 255, 0.05);
+    --hover: rgba(255, 255, 255, 0.06);
+    --c0: #5fc79e;
+    --c1: #2f7a5f;
     --c2: #f0b24a;
-    --c3: #6c7f8a;
-    --s0: #3a4a53;
+    --c3: #6f8a7e;
+    --s0: #3a4f46;
     --s1: #8a6d1e;
     --s2: #e0a21b;
     --s3: #f0615a;
-    --sh-card: none;
+    --sh-card: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 34px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
   }
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-surface-solid: var(--surface-solid);
+  --color-orange: var(--orange);
+  --color-orange-ink: var(--orange-ink);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -125,11 +152,13 @@
   --color-s2: var(--s2);
   --color-s3: var(--s3);
   --shadow-card: var(--sh-card);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --radius-2xl: 32px;
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
@@ -140,13 +169,20 @@
 
 html, body { max-width: 100%; overflow-x: clip; }
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--bg-grad);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
   min-height: 100dvh;
 }
 h1, h2, h3 { text-wrap: balance; }
+/* Teks tidak boleh terpotong: kata panjang turun ke baris berikutnya. */
+body { overflow-wrap: anywhere; }
+table, .num, code { overflow-wrap: normal; }
+/* Panel kaca. */
+.kaca { background: var(--surface); border: 1px solid var(--glass-line); box-shadow: var(--sh-card); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 .num { font-variant-numeric: tabular-nums; text-align: right; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {

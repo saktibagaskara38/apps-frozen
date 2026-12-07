@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { SKRIP_TEMA } from "@/components/ui/tema";
-import { inter, plexMono } from "./fonts";
+import { plexMono, plusJakarta } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,14 +17,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0B6E8A" },
-    { media: "(prefers-color-scheme: dark)", color: "#0E1417" },
+    { media: "(prefers-color-scheme: light)", color: "#1E5A47" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1512" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${inter.variable} ${plexMono.variable}`} suppressHydrationWarning>
+    <html lang="id" className={`${plusJakarta.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SKRIP_TEMA }} />
       </head>

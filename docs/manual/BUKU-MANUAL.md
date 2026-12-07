@@ -126,11 +126,13 @@ Tampilan beranda berbeda menurut peran. Berikut contohnya:
 
 ## 4. Mengenal tampilan
 
+Tampilan aplikasi memakai gaya **kaca (glassmorphism)**: panel semi-transparan dengan latar yang sedikit buram, garis tepi putih tipis, sudut membulat besar, dan bayangan lembut di atas latar gradasi hijau muda. Warna utamanya **hijau hutan** (tombol utama dan menu yang sedang dibuka) dan **oranye** (aksi cepat **Order baru**). Huruf memakai Plus Jakarta Sans. Teks dibuat kontras dan tidak dipotong: judul, nama usaha, nama produk, dan nama pelanggan yang panjang akan turun ke baris berikutnya, bukan hilang dengan tanda "...".
+
 Aplikasi menyesuaikan ukuran layar:
 
-- **Desktop** (layar lebar): menu di sisi kiri, bisa dilipat dengan **Lipat menu**.
-- **Tablet**: tata letak sama, menu ringkas.
-- **HP**: menu **navigasi bawah** berisi Beranda, Penjualan, Stok, Piutang (Pembelian untuk gudang), dan **Lainnya** untuk menu sisanya. Tombol **+** melayang untuk membuat order baru.
+- **Desktop** (layar lebar): menu kaca melayang di sisi kiri. Menu yang sedang dibuka ditandai kapsul hijau. Menu bisa dilipat dengan **Lipat menu** supaya hanya tersisa ikon. Di bagian atas ada **bilah judul** kaca berisi nama halaman, pemilih **Lihat sebagai** (khusus owner), dan tombol oranye **Order baru**.
+- **Tablet**: tata letak sama, menu samping otomatis ringkas (ikon saja).
+- **HP**: bilah judul di atas dan **navigasi bawah** berbentuk kapsul kaca melayang berisi Beranda, Penjualan, Stok, Piutang (Pembelian untuk gudang), dan **Lainnya** untuk menu sisanya. Menu yang aktif ditandai kapsul hijau. Tombol bulat oranye **+** di atas navigasi dipakai untuk membuat order baru.
 
 ![Beranda owner di HP](img/33-hp-owner-beranda.png)
 
@@ -138,7 +140,7 @@ Menu **Lainnya** di HP:
 
 ![Menu Lainnya](img/17-lainnya.png)
 
-**Tema:** pilih terang, gelap, atau ikuti perangkat lewat tiga tombol kecil di bagian bawah menu samping (di HP: lewat menu **Lainnya**).
+**Tema:** pilih terang, gelap, atau ikuti perangkat lewat tiga tombol kecil di bagian bawah menu samping (di HP: lewat menu **Lainnya**). Tema gelap memakai panel kaca gelap dengan aksen hijau muda.
 
 ![Tema gelap](img/23-tema-gelap.png)
 
@@ -494,7 +496,7 @@ Menu: **Penjualan**. Tab **Order** (semua peran) dan **Faktur** (semua peran kec
 
 ### 11.2 Membuat order
 
-1. Tekan **Order baru** (kanan atas, atau tombol **+** di HP). Tombol ini hanya ada untuk owner, admin, dan sales.
+1. Tekan **Order baru** (kanan atas, atau tombol bulat oranye **+** di HP). Tombol ini hanya ada untuk owner, admin, dan sales.
 2. Pilih **Pelanggan**; harga mengikuti daftar harga pelanggan.
 3. Isi **Tanggal order** dan **Catatan**, lalu **Tambah barang**: pilih **Produk**, isi **Jumlah (pack)**. Untuk produk berat variabel isi **Jumlah (karton)** dan **Perkiraan berat (kg)**.
 
@@ -711,4 +713,4 @@ Bagian ini untuk owner/pengelola teknis.
 
 ---
 
-*Dokumen ini dibuat dari aplikasi versi tema Glacier. Bila Anda menemukan perbedaan dengan tampilan terbaru, perbarui bagian terkait atau laporkan.*
+*Dokumen ini dibuat dari aplikasi versi tema Colony Glass (hijau hutan, oranye, panel kaca). Bila Anda menemukan perbedaan dengan tampilan terbaru, perbarui bagian terkait atau laporkan.*

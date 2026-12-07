@@ -9,7 +9,7 @@ import { NAMA_PERAN, PERAN, type Peran } from "@/lib/auth/peran";
 export function PenukarPeran({ aktif }: { aktif: Peran }) {
   const [sibuk, mulai] = useTransition();
   return (
-    <label className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 text-sm hover:border-accent sm:gap-2 sm:px-3">
+    <label className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--glass-line)] bg-surface px-2.5 text-sm hover:border-accent sm:gap-2 sm:px-3">
       <Eye size={16} strokeWidth={1.75} aria-hidden className="hidden shrink-0 text-muted min-[400px]:block" />
       <span className="sr-only md:not-sr-only md:text-muted">Lihat sebagai</span>
       <select value={aktif} disabled={sibuk} onChange={(e) => mulai(() => gantiTampilan(e.target.value === "owner" ? "" : e.target.value))}

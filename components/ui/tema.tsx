@@ -28,10 +28,10 @@ export function PilihTema({ ringkas = false }: { ringkas?: boolean }) {
     { id: "gelap", label: "Gelap", Ikon: Moon },
   ];
   return (
-    <div role="radiogroup" aria-label="Tema tampilan" className={`${ringkas ? "flex w-full" : "inline-flex"} rounded-xl border border-line bg-surface p-0.5`}>
+    <div role="radiogroup" aria-label="Tema tampilan" className={`${ringkas ? "flex w-full" : "inline-flex"} rounded-2xl border border-[var(--glass-line)] bg-surface p-0.5`}>
       {opsi.map(({ id, label, Ikon }) => (
         <button key={id} type="button" role="radio" aria-checked={tema === id} onClick={() => pilih(id)}
-          className={`flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-sm ${tema === id ? "bg-accent text-accent-ink font-medium" : "text-muted hover:text-ink"}`}>
+          className={`flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm ${tema === id ? "bg-accent text-accent-ink font-medium" : "text-muted hover:text-ink"}`}>
           <Ikon size={16} strokeWidth={1.75} aria-hidden /> <span className={ringkas ? "sr-only" : undefined}>{label}</span>
         </button>
       ))}
