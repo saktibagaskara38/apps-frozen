@@ -141,12 +141,12 @@ async function foto(page, rute, nama, { penuh = false, tunggu = 600, aksi } = {}
   ({ ctx, page } = await masuk(browser, "rina@belujaya.example", D));
   await foto(page, `/pembelian?t=terima`, "08-pembelian-terima");
   await foto(page, `/laporan?r=aging`, "15-laporan-piutang");
-  await foto(page, "/stok", "07-stok-filter", { aksi: async (p) => { const s = p.locator("select").first(); if (await s.count()) await s.selectOption({ index: 1 }).catch(() => {}); } });
+  await foto(page, "/stok", "07-stok-filter", { aksi: async (p) => { const s = p.locator("main select").first(); if (await s.count()) await s.selectOption({ index: 1 }).catch(() => {}); } });
   await foto(page, "/", "20-penukar-peran", { aksi: async (p) => { await p.getByLabel("Lihat sebagai").focus().catch(() => {}); } });
   await foto(page, "/", "22-kembali-owner", { aksi: async (p) => { await p.getByLabel("Lihat sebagai").selectOption("sales").catch(() => {}); await p.waitForTimeout(2500); } });
   await foto(page, "/pengaturan/pengguna", "24-pengguna-daftar", { penuh: true });
   await foto(page, "/pengaturan/pengguna", "24-tambah-pengguna-isi", { aksi: async (p) => { await p.getByLabel(/^Nama/).first().fill("Maya Anggraini").catch(() => {}); await p.getByLabel(/^Email/).first().fill("maya@belujaya.example").catch(() => {}); await p.getByLabel(/Peran/).last().selectOption("sales").catch(() => {}); } });
-  await foto(page, "/penjualan/order/baru", "04-order-baru-terisi", { aksi: async (p) => { await p.locator("select").first().selectOption({ index: 1 }); await p.locator("select").nth(1).selectOption({ index: 1 }); await p.locator("input[inputmode=numeric],input[type=number]").first().fill("5").catch(() => {}); } });
+  await foto(page, "/penjualan/order/baru", "04-order-baru-terisi", { aksi: async (p) => { await p.locator("main select").first().selectOption({ index: 1 }); await p.locator("main select").nth(1).selectOption({ index: 1 }); await p.locator("input[inputmode=numeric],input[type=number]").first().fill("5").catch(() => {}); } });
   await ctx.close();
 
   // --- Halaman masuk (tanpa sesi) ---
