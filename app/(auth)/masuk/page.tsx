@@ -20,7 +20,7 @@ export default async function Masuk({ searchParams }: { searchParams: Promise<{ 
   const nama = data?.nama_usaha ?? "Distribusi";
   return (
     <div className="grid flex-1 lg:grid-cols-2">
-      <aside aria-hidden className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-[linear-gradient(160deg,#0e8bad_0%,#0a5570_55%,#082f40_100%)] p-14 text-white lg:flex">
+      <aside aria-hidden className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-[linear-gradient(160deg,#2b7a61_0%,#1e5a47_55%,#0f3326_100%)] p-14 text-white lg:flex">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_500px_at_15%_0%,rgba(255,255,255,0.18),transparent_60%)]" />
         <div className="relative flex items-center gap-3 text-lg font-bold">
           <span className="grid size-10 place-items-center rounded-xl bg-white/20"><Logo size={24} /></span>{nama}
@@ -36,7 +36,7 @@ export default async function Masuk({ searchParams }: { searchParams: Promise<{ 
         <p className="relative text-sm text-white/70">Aplikasi manajemen distribusi</p>
       </aside>
       <div className="flex items-center justify-center px-4 py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
-        <div className="w-full max-w-sm space-y-6">
+        <div className="kaca w-full max-w-sm space-y-6 rounded-[32px] p-7">
           <div className="flex items-center gap-3 lg:hidden">
             <span className="grid size-10 place-items-center rounded-xl bg-accent text-accent-ink"><Logo size={24} /></span>
             <span className="text-xl font-bold">{nama}</span>

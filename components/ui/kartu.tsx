@@ -2,7 +2,7 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export function Kartu({ className, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-2xl border border-line bg-surface shadow-card", className)} {...rest} />;
+  return <div className={cn("kaca rounded-3xl", className)} {...rest} />;
 }
 
 type Nada = "ok" | "warn" | "crit" | "info";
@@ -26,7 +26,7 @@ export function Lencana({ nada, children }: { nada: Nada; children: React.ReactN
 export function Pesan({ nada, children }: { nada: Nada; children: React.ReactNode }) {
   const { kelas, Ikon } = NADA[nada];
   return (
-    <p role={nada === "crit" ? "alert" : "status"} className={cn("flex items-start gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-ink shadow-card")}>
+    <p role={nada === "crit" ? "alert" : "status"} className={cn("flex items-start gap-2 kaca rounded-2xl px-3 py-2.5 text-sm text-ink")}>
       <Ikon size={18} strokeWidth={1.75} aria-hidden className={cn("mt-0.5 shrink-0", kelas.split(" ")[1])} /> <span>{children}</span>
     </p>
   );

@@ -11,14 +11,14 @@ export const metadata = { title: "Lainnya" };
 
 export default async function Lainnya() {
   const sesi = await ambilSesi();
-  const baris = "flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-base hover:bg-bg";
+  const baris = "flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-base hover:bg-hover";
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <section>
         <p className="font-medium">{sesi.nama}</p>
         <p className="text-sm text-muted">{sesi.email} · {NAMA_PERAN[sesi.peran]}</p>
       </section>
-      <nav aria-label="Menu lainnya" className="rounded-lg border border-line bg-surface p-1">
+      <nav aria-label="Menu lainnya" className="kaca rounded-3xl p-1.5">
         {navLainnya(sesi.peran).map((i) => (
           <Link key={i.href} href={i.href} className={baris}><IkonNavigasi nama={i.ikon} /> {i.label}</Link>
         ))}
@@ -30,7 +30,7 @@ export default async function Lainnya() {
         <PilihTema />
       </section>
       <form action={keluar}>
-        <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-line bg-surface font-medium text-crit">
+        <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 kaca rounded-2xl font-medium text-crit">
           <LogOut size={20} strokeWidth={1.75} aria-hidden /> Keluar
         </button>
       </form>
