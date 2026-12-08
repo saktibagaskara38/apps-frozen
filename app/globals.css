@@ -175,7 +175,7 @@ h1, h2, h3 { text-wrap: balance; }
 body { overflow-wrap: anywhere; }
 table, .num, code { overflow-wrap: normal; }
 /* Panel kaca. */
-.kaca { background: var(--surface); border: 1px solid var(--glass-line); box-shadow: var(--sh-card); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+@utility kaca { background: var(--surface); border: 1px solid var(--glass-line); box-shadow: var(--sh-card); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 .num { font-variant-numeric: tabular-nums; text-align: right; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {

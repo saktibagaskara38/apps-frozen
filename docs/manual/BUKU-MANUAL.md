@@ -65,7 +65,7 @@ Pemasok ──PO──▶ Terima barang ──▶ Stok per batch ──▶ Order
 
 ![Ganti kata sandi](img/16-ganti-sandi.png)
 
-**Mengganti kata sandi sendiri:** menu samping (atau **Lainnya** di HP) → **Ganti kata sandi**. Gunakan minimal 10 karakter.
+**Mengganti kata sandi sendiri:** menu samping (atau **Menu** di HP) → **Ganti kata sandi**. Gunakan minimal 10 karakter.
 
 **Keluar:** menu samping → **Keluar**. Selalu keluar bila memakai perangkat bersama.
 
@@ -132,19 +132,19 @@ Aplikasi menyesuaikan ukuran layar:
 
 - **Desktop** (layar lebar): menu kaca melayang di sisi kiri. Menu yang sedang dibuka ditandai kapsul hijau. Menu bisa dilipat dengan **Lipat menu** supaya hanya tersisa ikon. Di bagian atas ada **bilah judul** kaca berisi nama halaman, pemilih **Lihat sebagai** (khusus owner), dan tombol oranye **Order baru**.
 - **Tablet**: tata letak sama, menu samping otomatis ringkas (ikon saja).
-- **HP**: bilah judul di atas dan **navigasi bawah** berbentuk kapsul kaca melayang berisi Beranda, Penjualan, Stok, Piutang (Pembelian untuk gudang), dan **Lainnya** untuk menu sisanya. Menu yang aktif ditandai kapsul hijau. Tombol bulat oranye **+** di atas navigasi dipakai untuk membuat order baru.
+- **HP**: di atas ada bilah judul (di Beranda: foto inisial dan sapaan, plus pemilih **Lihat sebagai** untuk owner). Di bawah ada **navigasi bawah** berbentuk kapsul kaca melayang berisi **Beranda**, **Penjualan**, tombol bulat hijau **+** di tengah, **Stok**, dan **Menu** (berisi Piutang, Pembelian, Produk, dan menu lainnya sesuai peran). Menu yang aktif ditandai kapsul putih bertulisan hijau. Tombol **+** membuka pintasan cepat sesuai peran: **Order baru**, **Terima barang**, **Catat bayar**, **Catat biaya**.
 
 ![Beranda owner di HP](img/33-hp-owner-beranda.png)
 
-Menu **Lainnya** di HP:
+Halaman **Menu** di HP:
 
-![Menu Lainnya](img/17-lainnya.png)
+![Halaman Menu](img/17-lainnya.png)
 
-**Tema:** pilih terang, gelap, atau ikuti perangkat lewat tiga tombol kecil di bagian bawah menu samping (di HP: lewat menu **Lainnya**). Tema gelap memakai panel kaca gelap dengan aksen hijau muda.
+**Tema:** pilih terang, gelap, atau ikuti perangkat lewat tiga tombol kecil di bagian bawah menu samping (di HP: lewat halaman **Menu**). Tema gelap memakai panel kaca gelap dengan aksen hijau muda.
 
 ![Tema gelap](img/23-tema-gelap.png)
 
-**Beranda** memuat kartu ringkas (omzet hari ini dan bulan ini, piutang lewat jatuh tempo, stok perlu perhatian, pesanan menunggu dikirim), grafik tren omzet 14 hari, alur order, umur piutang, daftar batch hampir kedaluwarsa, dan pintasan. Kartu yang tampil menyesuaikan peran. Contoh: sales tidak melihat omzet seluruh usaha.
+**Beranda** dibuka dengan judul "Pantau usaha dalam satu layar", lalu **kartu hijau** berisi omzet bulan ini, laba kotor, piutang, dan tombol **Laporan** (oranye) serta **Piutang**. Untuk gudang dan peran tanpa akses keuangan, kartu ini menampilkan jumlah order menunggu dikirim. Di bawahnya ada **empat pintasan** (Order baru, Picking, Catat bayar, Terima barang, sesuai peran) dan daftar **Perlu perhatian** (batch hampir kedaluwarsa, produk di bawah minimum, piutang lewat jatuh tempo, order butuh persetujuan). Lebih ke bawah: Ringkasan, tren omzet, alur order, umur piutang, dan batch paling dekat kedaluwarsa. Kartu Ringkasan berisi omzet hari ini dan bulan ini, piutang lewat jatuh tempo, stok perlu perhatian, dan pesanan menunggu dikirim. Semua kartu menyesuaikan peran. Contoh: sales tidak melihat omzet seluruh usaha.
 
 ---
 
@@ -709,7 +709,7 @@ Bagian ini untuk owner/pengelola teknis.
 
 **Saat "Lihat sebagai Sales" daftarnya kosong.** Sales hanya melihat data miliknya. Owner tidak memiliki order atas namanya sendiri, jadi kosong adalah hal wajar.
 
-**Layar HP terasa kecil.** Pakai menu **Lainnya** di navigasi bawah untuk menu tambahan.
+**Layar HP terasa kecil.** Pakai **Menu** di navigasi bawah untuk menu tambahan.
 
 ---
 

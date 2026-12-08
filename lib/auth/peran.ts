@@ -45,13 +45,24 @@ export function navUntuk(peran: Peran): ItemNav[] {
   return NAV.filter((i) => i.peran.includes(peran));
 }
 
-/** Empat tujuan utama di navigasi bawah (HP); sisanya masuk "Lainnya". */
+/** Tiga tujuan utama di navigasi bawah (HP), diapit tombol + di tengah dan Menu; sisanya masuk "Menu". */
 export function navUtama(peran: Peran): ItemNav[] {
-  const urut = peran === "gudang"
-    ? ["/", "/penjualan", "/stok", "/pembelian"]
-    : ["/", "/penjualan", "/stok", "/piutang"];
+  const urut = ["/", "/penjualan", "/stok"];
   const semua = navUntuk(peran);
   return urut.map((h) => semua.find((i) => i.href === h)).filter((i): i is ItemNav => Boolean(i));
+}
+
+export type AksiCepat = { href: string; label: string; ikon: "order" | "terima" | "bayar" | "biaya" };
+
+/** Pintasan pada tombol + di navigasi bawah, menurut peran. */
+export function aksiCepat(peran: Peran): AksiCepat[] {
+  const semua: Array<AksiCepat & { peran: readonly Peran[] }> = [
+    { href: "/penjualan/order/baru", label: "Order baru", ikon: "order", peran: ["owner", "admin", "sales"] },
+    { href: "/pembelian/penerimaan/baru", label: "Terima barang", ikon: "terima", peran: ["owner", "admin", "keuangan", "gudang"] },
+    { href: "/piutang", label: "Catat bayar", ikon: "bayar", peran: ["owner", "admin", "keuangan", "sales"] },
+    { href: "/biaya", label: "Catat biaya", ikon: "biaya", peran: ["owner", "admin", "keuangan"] },
+  ];
+  return semua.filter((a) => a.peran.includes(peran)).map(({ href, label, ikon }) => ({ href, label, ikon }));
 }
 
 export function navLainnya(peran: Peran): ItemNav[] {
