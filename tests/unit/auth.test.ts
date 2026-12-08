@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catatGagal, menitTunggu, resetPercobaan, sisaPercobaan } from "@/lib/auth/batas-percobaan";
-import { PERAN, adalahPeran, bolehMengakses, navLainnya, navUntuk, navUtama } from "@/lib/auth/peran";
+import { PERAN, adalahPeran, aksiCepat, bolehMengakses, navLainnya, navUntuk, navUtama } from "@/lib/auth/peran";
 import { tujuanAman } from "@/lib/auth/tujuan";
 import { skemaPengaturan } from "@/lib/validasi/pengaturan";
 import { skemaMasuk, skemaSandiBaru } from "@/lib/validasi/sandi";
@@ -16,16 +16,20 @@ describe("navigasi per peran", () => {
       expect(h).not.toContain("/biaya");
     }
   });
-  it("navigasi bawah memuat empat tujuan dan sisanya di Lainnya", () => {
+  it("navigasi bawah memuat tiga tujuan dan sisanya di Menu", () => {
     for (const p of PERAN) {
-      expect(navUtama(p)).toHaveLength(4);
+      expect(navUtama(p)).toHaveLength(3);
       expect(navUtama(p).length + navLainnya(p).length).toBe(navUntuk(p).length);
     }
   });
-  it("gudang punya Pembelian di navigasi bawah, bukan Piutang", () => {
-    const h = navUtama("gudang").map((i) => i.href);
+  it("gudang menemukan Pembelian di Menu dan tidak punya Piutang", () => {
+    const h = navLainnya("gudang").map((i) => i.href);
     expect(h).toContain("/pembelian");
     expect(h).not.toContain("/piutang");
+  });
+  it("pintasan tombol + mengikuti peran", () => {
+    expect(aksiCepat("sales").map((a) => a.ikon)).toEqual(["order", "bayar"]);
+    expect(aksiCepat("gudang").map((a) => a.ikon)).toEqual(["terima"]);
   });
   it("akses jalur dibatasi menurut peran", () => {
     expect(bolehMengakses("sales", "/pengaturan/pengguna")).toBe(false);

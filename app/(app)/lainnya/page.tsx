@@ -7,7 +7,7 @@ import { keluar } from "@/lib/auth/aksi";
 import { NAMA_PERAN, navLainnya } from "@/lib/auth/peran";
 import { ambilSesi } from "@/lib/auth/sesi";
 
-export const metadata = { title: "Lainnya" };
+export const metadata = { title: "Menu" };
 
 export default async function Lainnya() {
   const sesi = await ambilSesi();
