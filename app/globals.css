@@ -3,11 +3,8 @@
 /* Tema "Colony Glass": hijau hutan + oranye, panel kaca (Liquid Glass) di atas latar gradasi lembut.
    Token dipakai lewat kelas Tailwind (bg-surface, text-muted, dst.). */
 :root {
-  --bg: #e9f1e8;
-  --bg-grad: radial-gradient(60% 50% at 8% 0%, rgba(30, 90, 71, 0.22), transparent 70%),
-    radial-gradient(50% 45% at 100% 8%, rgba(242, 140, 27, 0.2), transparent 70%),
-    radial-gradient(60% 50% at 70% 100%, rgba(63, 160, 150, 0.22), transparent 70%),
-    linear-gradient(160deg, #e3f2ea 0%, #eef0e2 52%, #ddede7 100%);
+  --bg: #f2f7f3;
+  --bg-grad: linear-gradient(180deg, #f7faf7 0%, #edf4ef 100%);
   --surface: rgba(255, 255, 255, 0.62);
   --surface-solid: #f8fbf7;
   --glass-line: rgba(255, 255, 255, 0.82);
@@ -44,9 +41,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #0b1512;
-  --bg-grad: radial-gradient(60% 50% at 8% 0%, rgba(63, 160, 120, 0.2), transparent 70%),
-    radial-gradient(50% 45% at 100% 8%, rgba(242, 140, 27, 0.14), transparent 70%),
-    linear-gradient(160deg, #0b1512 0%, #0e1a16 55%, #0a1311 100%);
+  --bg-grad: linear-gradient(180deg, #0e1915 0%, #0a1210 100%);
   --surface: rgba(24, 40, 34, 0.62);
   --surface-solid: #14231e;
   --glass-line: rgba(255, 255, 255, 0.12);
@@ -83,9 +78,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0b1512;
-    --bg-grad: radial-gradient(60% 50% at 8% 0%, rgba(63, 160, 120, 0.2), transparent 70%),
-      radial-gradient(50% 45% at 100% 8%, rgba(242, 140, 27, 0.14), transparent 70%),
-      linear-gradient(160deg, #0b1512 0%, #0e1a16 55%, #0a1311 100%);
+    --bg-grad: linear-gradient(180deg, #0e1915 0%, #0a1210 100%);
     --surface: rgba(24, 40, 34, 0.62);
     --surface-solid: #14231e;
     --glass-line: rgba(255, 255, 255, 0.12);
