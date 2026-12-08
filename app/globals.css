@@ -172,7 +172,7 @@ body {
 }
 h1, h2, h3 { text-wrap: balance; }
 /* Teks tidak boleh terpotong: kata panjang turun ke baris berikutnya. */
-body { overflow-wrap: anywhere; }
+body { overflow-wrap: break-word; }
 table, .num, code { overflow-wrap: normal; }
 /* Panel kaca. */
 @utility kaca { background: var(--surface); border: 1px solid var(--glass-line); box-shadow: var(--sh-card); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
