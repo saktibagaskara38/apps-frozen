@@ -16,7 +16,7 @@ export default async function Piutang() {
   const kolom = [["Belum jatuh tempo", "belum_jatuh_tempo"], ["0–7 hari", "hari_0_7"], ["8–14 hari", "hari_8_14"], ["15–30 hari", "hari_15_30"], ["Lebih dari 30 hari", "hari_di_atas_30"]] as const;
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Piutang</h1>
+      <h1 className="sr-only">Piutang</h1>
       {!baris.length ? <KeadaanKosong judul="Tidak ada piutang" petunjuk="Semua faktur sudah lunas, atau belum ada faktur yang terbit." /> : (
         <>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

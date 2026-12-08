@@ -13,8 +13,8 @@ export default async function HalamanPengguna() {
   const { data } = await supabase.from("profiles").select("user_id, nama, email, peran, aktif").order("nama");
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Pengguna</h1>
+      <div className="flex flex-wrap items-baseline justify-end gap-2">
+        <h1 className="sr-only">Pengguna</h1>
         <Link href="/pengaturan" className="min-h-11 content-center text-sm font-medium text-accent underline underline-offset-2">Kembali ke pengaturan</Link>
       </div>
       <DaftarPengguna pengguna={data ?? []} saya={sesi.userId} />

@@ -25,8 +25,8 @@ export default async function Penjualan({ searchParams }: { searchParams: Promis
   const tabKelas = (a: boolean) => `inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-medium ${a ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"}`;
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Penjualan</h1>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <h1 className="sr-only">Penjualan</h1>
         {bolehOrder && <Link href="/penjualan/order/baru" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-4 text-sm font-medium text-accent-ink"><Plus size={16} aria-hidden /> Order baru</Link>}
       </div>
       <nav aria-label="Jenis dokumen" className="flex border-b border-line">
