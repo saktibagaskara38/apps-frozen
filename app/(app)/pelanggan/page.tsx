@@ -20,8 +20,8 @@ export default async function DaftarPelanggan({ searchParams }: { searchParams: 
   const kelas = "min-h-11 rounded-md border border-line bg-surface px-3 text-sm";
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Pelanggan</h1>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <h1 className="sr-only">Pelanggan</h1>
         {admin && (
           <div className="flex flex-wrap gap-2">
             <Link href="/pelanggan/impor" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface px-4 text-sm font-medium"><Upload size={16} aria-hidden /> Impor CSV</Link>

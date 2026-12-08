@@ -23,8 +23,8 @@ export default async function DaftarProduk({ searchParams }: { searchParams: Pro
   const kelasKontrol = "min-h-11 rounded-md border border-line bg-surface px-3 text-sm";
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Produk</h1>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <h1 className="sr-only">Produk</h1>
         {admin && (
           <div className="flex flex-wrap gap-2">
             <Link href="/produk/kategori" className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-sm font-medium">Kategori</Link>

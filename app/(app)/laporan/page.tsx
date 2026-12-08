@@ -25,7 +25,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
   const tabKelas = (a: boolean) => `inline-flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-medium ${a ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"}`;
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Laporan</h1>
+      <h1 className="sr-only">Laporan</h1>
       <nav aria-label="Jenis laporan" className="flex overflow-x-auto border-b border-line">
         {JENIS_LAPORAN.map((j) => <Link key={j.kode} href={`/laporan?r=${j.kode}${j.pakaiTanggal ? `&dari=${dari}&sampai=${sampai}` : ""}`} aria-current={j.kode === kode ? "page" : undefined} className={tabKelas(j.kode === kode)}>{j.nama}</Link>)}
       </nav>

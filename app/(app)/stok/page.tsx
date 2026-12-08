@@ -21,7 +21,7 @@ export default async function Stok({ searchParams }: { searchParams: Promise<{ q
   const kelas = "min-h-11 rounded-md border border-line bg-surface px-3 text-sm";
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Stok</h1>
+      <h1 className="sr-only">Stok</h1>
       <form className="flex flex-wrap gap-2" role="search">
         <input name="q" defaultValue={q} placeholder="Cari nama atau SKU" aria-label="Cari produk" className={`${kelas} min-w-0 flex-1 basis-48`} />
         <select name="f" defaultValue={f} aria-label="Saring" className={kelas}>

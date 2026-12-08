@@ -13,7 +13,7 @@ export default async function Gudang() {
   const daftar = (data ?? []).map((g) => ({ ...g, locations: [...g.locations].sort((a, b) => a.kode.localeCompare(b.kode)) }));
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Gudang dan lokasi</h1>
+      <h1 className="sr-only">Gudang dan lokasi</h1>
       <p className="max-w-prose text-sm text-muted">Lokasi bertipe karantina dipakai untuk barang retur atau bermasalah; stok di sana tidak bisa dijual.</p>
       <KelolaGudang daftar={daftar} />
     </div>

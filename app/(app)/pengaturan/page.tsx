@@ -14,7 +14,7 @@ export default async function HalamanPengaturan() {
   if (!data) return <p>Pengaturan awal belum ada.</p>;
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Pengaturan</h1>
+      <h1 className="sr-only">Pengaturan</h1>
       <nav aria-label="Bagian pengaturan" className="grid gap-3 sm:grid-cols-3">
         {[
           { href: "/pengaturan/pengguna", judul: "Pengguna dan peran", teks: "Tambah akun admin, keuangan, gudang, atau sales; atur ulang sandi." },

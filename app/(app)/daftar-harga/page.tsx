@@ -14,7 +14,7 @@ export default async function DaftarHarga() {
   const { data } = await supabase.from("price_lists").select("id, nama, aktif, price_list_items(count)").order("nama");
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Daftar harga</h1>
+      <h1 className="sr-only">Daftar harga</h1>
       <p className="max-w-prose text-sm text-muted">Tiap pelanggan ditetapkan ke satu daftar harga. Harga khusus per pelanggan diatur di halaman pelanggan.</p>
       {(sesi.peran === "owner" || sesi.peran === "admin") && <TambahDaftarHarga />}
       <Kartu>

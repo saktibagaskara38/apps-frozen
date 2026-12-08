@@ -10,7 +10,7 @@ export default async function Pemasok() {
   const { data } = await supabase.from("suppliers").select("id, nama, kontak, telp, alamat, aktif").order("nama");
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Pemasok</h1>
+      <h1 className="sr-only">Pemasok</h1>
       <KelolaPemasok daftar={data ?? []} bolehUbah={sesi.peran === "owner" || sesi.peran === "admin"} />
     </div>
   );
