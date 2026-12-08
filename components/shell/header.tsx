@@ -31,11 +31,11 @@ export function Header({ items, namaUsaha, nama, sapaan, bolehOrder, penukar }: 
       {!tingkatAtas && (
         <button type="button" aria-label="Kembali"
           onClick={() => (window.history.length > 1 ? router.back() : router.push(cocok?.href ?? "/"))}
-          className="kaca grid size-11 shrink-0 place-items-center rounded-full">
+          className="kaca grid size-10 shrink-0 place-items-center rounded-full">
           <ArrowLeft size={20} strokeWidth={1.75} aria-hidden />
         </button>
       )}
-      <div className={`min-w-0 flex-1 px-1 sm:px-0 ${beranda ? "hidden sm:block" : ""}`}>
+      <div className={`min-w-fit flex-1 px-1 sm:min-w-0 sm:px-0 ${beranda ? "hidden sm:block" : ""}`}>
         <p className="hidden text-xs font-semibold uppercase tracking-wider text-muted sm:block">{namaUsaha}</p>
         <h1 className="text-[22px] font-extrabold leading-tight tracking-tight sm:text-xl sm:font-bold">{judul}</h1>
       </div>
@@ -45,7 +45,7 @@ export function Header({ items, namaUsaha, nama, sapaan, bolehOrder, penukar }: 
           <Plus size={18} strokeWidth={2} aria-hidden /> Order baru
         </Link>
       )}
-      {!beranda && <span aria-hidden title={nama} className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-accent-ink sm:hidden">{inisial(nama)}</span>}
+      
     </header>
   );
 }
