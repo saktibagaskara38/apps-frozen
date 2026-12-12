@@ -2,7 +2,7 @@ import { tambahHari } from "@/lib/beranda/ringkasan";
 
 export type StokProduk = { product_id: string; produk: string; sku: string; min_stock: number; saldo: number };
 export type RiwayatBeli = { supplier_id: string | null; qty: number; harga: number | null };
-export type SaranBaris = { product_id: string; produk: string; sku: string; saldo: number; min: number; qty: number; harga: number | null };
+export type SaranBaris = { product_id: string; produk: string; sku: string; saldo: number; min: number; qty: number; harga: number | null; brand_id?: string; merek?: string };
 export type SaranPemasok = { supplier_id: string | null; nama: string | null; baris: SaranBaris[] };
 
 /**

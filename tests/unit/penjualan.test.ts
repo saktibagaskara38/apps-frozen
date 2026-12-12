@@ -6,25 +6,30 @@ const id2 = "4f2c1b9e-6a47-4d2a-9c11-0e5d8f7a1b22";
 
 describe("validasi order", () => {
   it("menerima order sah", () => {
-    const r = skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", catatan: "", items: [{ product_id: id, qty: "3", berat_kg_text: "" }] });
+    const r = skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", catatan: "", items: [{ product_id: id, brand_id: id, qty: "3", berat_kg_text: "" }] });
     expect(r.success).toBe(true);
     if (r.success) { expect(r.data.items[0]?.qty).toBe(3); expect(r.data.catatan).toBeNull(); }
   });
   it("menolak order tanpa barang, jumlah nol, dan produk dobel", () => {
     expect(skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [] }).success).toBe(false);
-    expect(skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, qty: "0" }] }).success).toBe(false);
-    const dobel = skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, qty: 1 }, { product_id: id, qty: 2 }] });
+    expect(skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, brand_id: id, qty: "0" }] }).success).toBe(false);
+    const dobel = skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, brand_id: id, qty: 1 }, { product_id: id, brand_id: id, qty: 2 }] });
     expect(dobel.success).toBe(false);
   });
+  it("order wajib memilih merek; merek berbeda untuk produk sama boleh", () => {
+    expect(skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, qty: 1 }] }).success).toBe(false);
+    expect(skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, brand_id: id, qty: 1 }, { product_id: id, brand_id: id2, qty: 2 }] }).success).toBe(true);
+  });
+
   it("proyek opsional dan harus uuid", () => {
-    const dasar = { customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, qty: 1 }] };
+    const dasar = { customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, brand_id: id, qty: 1 }] };
     const kosong = skemaOrder.safeParse({ ...dasar, site_id: "" });
     expect(kosong.success && kosong.data.site_id).toBeNull();
     expect(skemaOrder.safeParse({ ...dasar, site_id: id2 }).success).toBe(true);
     expect(skemaOrder.safeParse({ ...dasar, site_id: "bukan-uuid" }).success).toBe(false);
   });
   it("menolak pelanggan kosong", () => {
-    expect(skemaOrder.safeParse({ customer_id: "", tgl: "2026-12-07", items: [{ product_id: id, qty: 1 }] }).success).toBe(false);
+    expect(skemaOrder.safeParse({ customer_id: "", tgl: "2026-12-07", items: [{ product_id: id, brand_id: id, qty: 1 }] }).success).toBe(false);
   });
 });
 
@@ -64,7 +69,7 @@ describe("picking stok belum tercatat", () => {
 });
 
 describe("ubah harga pada order", () => {
-  const item = { product_id: id, qty: 1 };
+  const item = { product_id: id, brand_id: id, qty: 1 };
   const order = (it: object) => skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ ...item, ...it }] });
   it("harga kosong berarti pakai harga standar", () => {
     const r = order({ harga_ubah: "" });

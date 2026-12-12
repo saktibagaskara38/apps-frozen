@@ -23,15 +23,24 @@ test.afterAll(async () => { await page.close(); });
 const simpan = async (nama: string | RegExp) => { await page.getByRole("button", { name: nama }).click(); await page.waitForLoadState("networkidle"); };
 
 test("tambah dua produk (berat tetap dan berat variabel)", async () => {
+  await page.goto("/produk/merek");
+  await page.getByLabel("Merek baru").fill("Merek Uji A"); await simpan("Tambah");
+  await page.getByLabel("Merek baru").fill("Merek Uji B"); await simpan("Tambah");
+  await page.goto("/produk/baru");
+  await page.getByLabel("SKU").fill("TNP-01"); await page.getByLabel("Nama produk").fill("Tanpa Merek Uji");
+  await simpan("Simpan produk");
+  await expect(page.getByText("Pilih minimal satu merek").first()).toBeVisible();
   await page.goto("/produk/baru");
   await page.getByLabel("SKU").fill("NGT-01"); await page.getByLabel("Nama produk").fill("Nugget Ayam Uji");
   await page.getByLabel("Umur simpan (hari)").fill("365"); await page.getByLabel("Stok minimum").fill("5");
+  await page.getByLabel("Merek Uji A").check(); await page.getByLabel("Merek Uji B").check();
   await simpan("Simpan produk");
   await expect(page.getByText("Nugget Ayam Uji").first()).toBeVisible();
   await page.goto("/produk/baru");
   await page.getByLabel("SKU").fill("DGG-01"); await page.getByLabel("Nama produk").fill("Daging Sapi Uji");
   await page.getByLabel("Jenis pelacakan").selectOption("catch_weight");
   await page.getByLabel("Satuan harga").selectOption("kg");
+  await page.getByLabel("Merek Uji A").check();
   await simpan("Simpan produk");
   await page.goto("/produk");
   await expect(page.getByText("Daging Sapi Uji").first()).toBeVisible();
@@ -65,6 +74,7 @@ test("terima barang: nugget 20 pack dan daging 3 karton, konfirmasi, stok terben
     if (i > 0) await page.getByRole("button", { name: "Tambah barang" }).click();
     const opt = await page.locator(`#p-${i} option`, { hasText: produk }).first().getAttribute("value");
     await page.locator(`#p-${i}`).selectOption(opt!);
+    await page.locator(`#m-${i}`).selectOption({ label: "Merek Uji A" });
     await page.locator(`#b-${i}`).fill(batch);
     await page.locator(`#ed-${i}`).fill(hari(i === 0 ? 300 : 120));
     await page.locator(`#s-${i}`).fill("-19");
@@ -83,6 +93,8 @@ test("terima barang: nugget 20 pack dan daging 3 karton, konfirmasi, stok terben
   await expect(page.getByText("Nugget Ayam Uji").first()).toBeVisible();
   await expect(page.getByText(/20 pack/).first()).toBeVisible();
   await expect(page.getByText(/3 karton/).first()).toBeVisible();
+  await expect(page.getByText(/Merek Uji A: 20 pack/).first()).toBeVisible();
+  await expect(page.getByText(/Merek Uji B: 0 pack/).first()).toBeVisible();
 });
 
 test("order, picking FEFO dengan timbang, faktur, PDF", async () => {
@@ -90,9 +102,9 @@ test("order, picking FEFO dengan timbang, faktur, PDF", async () => {
   await page.getByLabel("Pelanggan").selectOption({ label: "Toko Maju Uji" });
   await expect(page.getByText(/Piutang berjalan/)).toBeVisible();
   const opt = async (i: number, t: string) => page.locator(`#p-${i}`).selectOption(await page.locator(`#p-${i} option`, { hasText: t }).first().getAttribute("value") as string);
-  await opt(0, "Nugget Ayam Uji"); await page.locator("#q-0").fill("5");
+  await opt(0, "Nugget Ayam Uji"); await page.locator("#m-0").selectOption(await page.locator("#m-0 option", { hasText: "Merek Uji A" }).first().getAttribute("value") as string); await page.locator("#q-0").fill("5");
   await page.getByRole("button", { name: "Tambah barang" }).click();
-  await opt(1, "Daging Sapi Uji"); await page.locator("#q-1").fill("2"); await page.locator("#w-1").fill("20");
+  await opt(1, "Daging Sapi Uji"); await expect(page.locator("#m-1 option", { hasText: "Merek Uji A · stok 3" })).toHaveCount(1); await page.locator("#q-1").fill("2"); await page.locator("#w-1").fill("20");
   await simpan("Kirim order");
   await expect(page.getByText("Siap di-picking")).toBeVisible();
   await page.getByRole("link", { name: /Siapkan barang/ }).click();
@@ -153,5 +165,5 @@ test("catat biaya, laporan, beranda, templat pesan", async () => {
   await page.goto("/pengaturan/templat");
   await expect(page.locator("input[name=nama]").first()).toHaveValue("Pengingat jatuh tempo");
   await page.goto("/");
-  await expect(page.getByText("Omzet bulan ini")).toBeVisible();
+  await expect(page.getByText("Omzet bulan ini").first()).toBeVisible();
 });

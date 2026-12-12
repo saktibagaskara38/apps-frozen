@@ -15,7 +15,7 @@ export default async function DetailOrder({ params }: { params: Promise<{ id: st
   const admin = sesi.peran === "owner" || sesi.peran === "admin";
   const supabase = await createClient();
   const { data: o } = await supabase.from("sales_orders")
-    .select("*, customers(nama), customer_sites(nama), sales_order_items(id, qty_dasar, pricing_unit, harga_satuan, harga_standar, alasan_harga, estimasi_berat_gram, products(nama, sku, tracking))").eq("id", id).maybeSingle();
+    .select("*, customers(nama), customer_sites(nama), sales_order_items(id, qty_dasar, pricing_unit, harga_satuan, harga_standar, alasan_harga, estimasi_berat_gram, brands(nama), products(nama, sku, tracking))").eq("id", id).maybeSingle();
   if (!o) notFound();
   const [{ data: sj }, { data: faktur }] = await Promise.all([
     supabase.from("delivery_notes").select("id, nomor, tgl, status").eq("order_id", id).order("created_at", { ascending: false }),
@@ -47,7 +47,7 @@ export default async function DetailOrder({ params }: { params: Promise<{ id: st
             const kw = i.products?.tracking === "catch_weight";
             return (
               <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
-                <span className="min-w-0 flex-1 basis-48"><span className="block font-medium">{i.products?.nama}</span><span className="text-xs text-muted">{i.products?.sku}</span></span>
+                <span className="min-w-0 flex-1 basis-48"><span className="block font-medium">{i.products?.nama}</span><span className="text-xs text-muted">{i.products?.sku} · Merek {i.brands?.nama}</span></span>
                 <span className="text-sm tabular-nums">{i.qty_dasar} {kw ? "karton" : "pack"}{i.estimasi_berat_gram ? ` · ±${formatBerat(i.estimasi_berat_gram)}` : ""}</span>
                 <span className="text-sm tabular-nums">{formatRupiah(i.harga_satuan)} / {i.pricing_unit}</span>
                 {i.alasan_harga && <span className="basis-full text-xs text-warn">Harga diubah{i.harga_standar != null ? ` (standar ${formatRupiah(i.harga_standar)})` : ""}: {i.alasan_harga}</span>}

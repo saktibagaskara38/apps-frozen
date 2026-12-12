@@ -11,6 +11,7 @@ const teksOpsi = (maks: number) => z.string().trim().max(maks, `Maksimal ${maks}
 
 export const skemaItemPO = z.object({
   product_id: uuid("Pilih produk"),
+  brand_id: uuid("Pilih merek"),
   qty: angkaBulat("Jumlah pesanan", 1),
   harga: rupiahOpsi,
 });
@@ -24,14 +25,16 @@ export const skemaPO = z.object({
 }).superRefine((v, ctx) => {
   const lihat = new Set<string>();
   v.items.forEach((it, i) => {
-    if (lihat.has(it.product_id)) ctx.addIssue({ code: "custom", path: ["items", i, "product_id"], message: "Produk ini sudah ada di daftar" });
-    lihat.add(it.product_id);
+    const kunci = `${it.product_id}:${it.brand_id}`;
+    if (lihat.has(kunci)) ctx.addIssue({ code: "custom", path: ["items", i, "brand_id"], message: "Produk dan merek ini sudah ada di daftar" });
+    lihat.add(kunci);
   });
 });
 
 export const skemaItemPenerimaan = z.object({
   po_item_id: z.preprocess((v) => (v === "" ? null : v), uuid("PO item tidak valid").nullable()).optional(),
   product_id: uuid("Pilih produk"),
+  brand_id: uuid("Pilih merek"),
   nomor_batch: z.string().trim().min(1, "Nomor batch wajib diisi").max(60, "Nomor batch maksimal 60 karakter"),
   tgl_produksi: tanggalOpsi,
   tgl_kedaluwarsa: tanggal("Tanggal kedaluwarsa wajib diisi"),

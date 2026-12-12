@@ -22,6 +22,7 @@ begin
   insert into profiles (user_id, nama, peran) values (u_admin,'Admin 5','admin'),(u_sales,'Sales 5','sales');
   select id into pl from price_lists where nama = 'Agen';
   insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI5-NGT','Nugget UJI5','fixed','pack','pack') returning id into p;
+  insert into brands (nama) values ('Merek UJI05'); insert into product_brands (product_id, brand_id) select id, (select id from brands where nama = 'Merek UJI05') from products where sku like 'UJI5-%';
   insert into price_list_items (price_list_id, product_id, harga) values (pl, p, 100000);
   insert into customers (nama, price_list_id, sales_user_id, limit_kredit, tempo_hari) values ('Pelanggan UJI5', pl, u_sales, 0, 7) returning id into c;
   update settings set batas_diskon_persen = 5;

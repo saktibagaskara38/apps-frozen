@@ -23,6 +23,7 @@ begin
   select id into pl from price_lists where nama = 'Agen';
   insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI6-SSG','Sosis UJI6','fixed','pack','pack') returning id into pf;
   insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI6-SPI','Sapi UJI6','catch_weight','karton','kg') returning id into pc;
+  insert into brands (nama) values ('Merek UJI06'); insert into product_brands (product_id, brand_id) select id, (select id from brands where nama = 'Merek UJI06') from products where sku like 'UJI6-%';
   insert into price_list_items (price_list_id, product_id, harga) values (pl, pf, 50000), (pl, pc, 120000);
   insert into customers (nama, price_list_id, sales_user_id, limit_kredit, tempo_hari) values ('Pelanggan UJI6', pl, u_sales, 0, 7) returning id into c;
   insert into suppliers (nama) values ('Pemasok UJI6') returning id into sup;

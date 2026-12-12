@@ -122,6 +122,7 @@ export type Database = {
         Row: {
           asal: string
           berat_rata: boolean
+          brand_id: string
           catatan_terima: string | null
           created_at: string
           created_by: string | null
@@ -140,6 +141,7 @@ export type Database = {
         Insert: {
           asal?: string
           berat_rata?: boolean
+          brand_id: string
           catatan_terima?: string | null
           created_at?: string
           created_by?: string | null
@@ -157,6 +159,7 @@ export type Database = {
         Update: {
           asal?: string
           berat_rata?: boolean
+          brand_id?: string
           catatan_terima?: string | null
           created_at?: string
           created_by?: string | null
@@ -172,6 +175,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "batches_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "batches_product_id_fkey"
             columns: ["product_id"]
@@ -617,6 +627,7 @@ export type Database = {
         Row: {
           berat_karton_gram: number[] | null
           berat_rata: boolean
+          brand_id: string
           catatan: string | null
           created_at: string
           created_by: string | null
@@ -638,6 +649,7 @@ export type Database = {
         Insert: {
           berat_karton_gram?: number[] | null
           berat_rata?: boolean
+          brand_id: string
           catatan?: string | null
           created_at?: string
           created_by?: string | null
@@ -658,6 +670,7 @@ export type Database = {
         Update: {
           berat_karton_gram?: number[] | null
           berat_rata?: boolean
+          brand_id?: string
           catatan?: string | null
           created_at?: string
           created_by?: string | null
@@ -676,6 +689,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "goods_receipt_items_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "goods_receipt_items_location_id_fkey"
             columns: ["location_id"]
@@ -1694,6 +1714,7 @@ export type Database = {
       }
       purchase_order_items: {
         Row: {
+          brand_id: string
           created_at: string
           created_by: string | null
           id: string
@@ -1704,6 +1725,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          brand_id: string
           created_at?: string
           created_by?: string | null
           id?: string
@@ -1713,6 +1735,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          brand_id?: string
           created_at?: string
           created_by?: string | null
           id?: string
@@ -1722,6 +1745,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "purchase_order_items_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "purchase_order_items_po_id_fkey"
             columns: ["po_id"]
@@ -1796,6 +1826,7 @@ export type Database = {
       sales_order_items: {
         Row: {
           alasan_harga: string | null
+          brand_id: string
           catatan: string | null
           created_at: string
           created_by: string | null
@@ -1812,6 +1843,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           alasan_harga?: string | null
+          brand_id: string
           catatan?: string | null
           created_at?: string
           created_by?: string | null
@@ -1827,6 +1859,7 @@ export type Database = {
         }
         Update: {
           alasan_harga?: string | null
+          brand_id?: string
           catatan?: string | null
           created_at?: string
           created_by?: string | null
@@ -1841,6 +1874,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "sales_order_items_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sales_order_items_order_id_fkey"
             columns: ["order_id"]
@@ -2839,11 +2879,13 @@ export type Database = {
         Row: {
           batch_id: string | null
           batch_status: Database["public"]["Enums"]["batch_status"] | null
+          brand_id: string | null
           dapat_dijual: boolean | null
           level_umur: string | null
           location_id: string | null
           lokasi: string | null
           lokasi_tipe: Database["public"]["Enums"]["location_type"] | null
+          merek: string | null
           nomor_batch: string | null
           product_id: string | null
           produk: string | null
@@ -2856,6 +2898,13 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: [
+          {
+            foreignKeyName: "batches_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "batches_product_id_fkey"
             columns: ["product_id"]
@@ -2883,6 +2932,42 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "locations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_stock_brand: {
+        Row: {
+          berat_dapat_dijual_gram: number | null
+          brand_id: string | null
+          merek: string | null
+          merek_aktif: boolean | null
+          product_id: string | null
+          saldo_berat_gram: number | null
+          saldo_dapat_dijual: number | null
+          saldo_dasar: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "product_brands_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_brands_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_brands_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_stock_product"
+            referencedColumns: ["product_id"]
           },
         ]
       }
@@ -3061,6 +3146,7 @@ export type Database = {
         Returns: {
           asal: string
           berat_rata: boolean
+          brand_id: string
           catatan_terima: string | null
           created_at: string
           created_by: string | null
@@ -3180,7 +3266,6 @@ export type Database = {
           tgl_kedaluwarsa: string
         }[]
       }
-      today_local: { Args: Record<PropertyKey, never>; Returns: string }
       terbit_tagihan_sewa: {
         Args: {
           p_catatan?: string
@@ -3191,6 +3276,7 @@ export type Database = {
         }
         Returns: string
       }
+      today_local: { Args: Record<PropertyKey, never>; Returns: string }
       unit_amount: {
         Args: {
           p_berat: number

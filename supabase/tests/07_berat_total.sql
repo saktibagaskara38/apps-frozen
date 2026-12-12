@@ -8,6 +8,7 @@ begin
   insert into profiles (user_id, nama, peran) values (u,'Admin 7','admin');
   select id into loc from locations where tipe = 'normal' order by created_at limit 1;
   insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI7-AYM','Ayam UJI7','catch_weight','karton','kg') returning id into p;
+  insert into brands (nama) values ('Merek UJI07'); insert into product_brands (product_id, brand_id) select id, (select id from brands where nama = 'Merek UJI07') from products where sku like 'UJI7-%';
   insert into suppliers (nama) values ('Pemasok UJI7') returning id into sup;
   perform set_config('request.jwt.claim.sub', u::text, true);
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);

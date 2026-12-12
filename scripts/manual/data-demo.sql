@@ -41,6 +41,8 @@ begin
   insert into products (sku,nama,category_id,tracking,base_uom,pricing_unit,min_stock,shelf_life_days) values ('OTK-1000','Otak-otak Ikan 1 kg',cat_sea,'fixed','pack','pack',25,120) returning id into pid_otk;
   insert into products (sku,nama,category_id,tracking,base_uom,pricing_unit,min_stock,shelf_life_days) values ('UDG-1000','Udang Kupas 41/50 (karton ± 10 kg)',cat_sea,'catch_weight','karton','kg',5,180) returning id into pid_udg;
   insert into products (sku,nama,category_id,tracking,base_uom,pricing_unit,min_stock,shelf_life_days) values ('SPI-SLC','Daging Sapi Slice (karton ± 12 kg)',cat_sapi,'catch_weight','karton','kg',4,180) returning id into pid_sapi;
+  insert into brands (nama) values ('Merek Demo') on conflict (nama) do nothing;
+  insert into product_brands (product_id, brand_id) select p.id, b.id from products p cross join brands b where b.nama = 'Merek Demo' on conflict do nothing;
   insert into product_uoms (product_id,nama,faktor_ke_dasar) values (pid_nug,'karton',10),(pid_sos,'karton',10),(pid_bak,'karton',20),(pid_ken,'karton',4),(pid_dim,'karton',12),(pid_otk,'karton',10);
   insert into price_list_items (price_list_id,product_id,harga) values
     (pl_agen,pid_nug,42000),(pl_agen,pid_sos,68000),(pl_agen,pid_bak,56000),(pl_agen,pid_ken,74000),(pl_agen,pid_dim,36000),(pl_agen,pid_otk,49000),(pl_agen,pid_udg,105000),(pl_agen,pid_sapi,128000),

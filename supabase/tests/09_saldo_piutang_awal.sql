@@ -42,6 +42,7 @@ begin
   -- tidak boleh punya item
   reset role;
   insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI9-X','Produk UJI9','fixed','pack','pack') returning id into prod;
+  insert into brands (nama) values ('Merek UJI09'); insert into product_brands (product_id, brand_id) select id, (select id from brands where nama = 'Merek UJI09') from products where sku like 'UJI9-%';
   begin insert into invoice_items (invoice_id, product_id, deskripsi, qty_dasar, pricing_unit, harga_satuan, jumlah)
     values (inv, prod, 'x', 1, 'pack', 1, 1); raise exception 'GAGAL: item pada faktur saldo awal diterima';
   exception when raise_exception then if sqlerrm like 'GAGAL%' then raise; end if; end;

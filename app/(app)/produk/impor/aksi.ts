@@ -36,13 +36,30 @@ export async function imporProduk(baris: BarisCsv[], simpan: boolean): Promise<H
   }
   if (!simpan) return { hasil };
 
+  // Merek yang belum ada dibuat otomatis (huruf besar/kecil tidak dibedakan).
+  const merekId = new Map<string, string>();
+  const { data: merekAda } = await supabase.from("brands").select("id, nama");
+  for (const m of merekAda ?? []) merekId.set(m.nama.toLowerCase(), m.id);
+  for (const nama of new Set(siap.flatMap((s) => s.baris.merek))) {
+    if (merekId.has(nama.toLowerCase())) continue;
+    const { data, error } = await supabase.from("brands").insert({ nama, created_by: izin.sesi.userId }).select("id").single();
+    if (!error && data) merekId.set(nama.toLowerCase(), data.id);
+  }
+
   let tersimpan = 0;
   for (const { no, baris: d } of siap) {
-    const { isi_per_karton, ...v } = d;
+    const { isi_per_karton, merek, ...v } = d;
     const { data, error } = await supabase.from("products")
       .insert({ ...v, base_uom: v.tracking === "catch_weight" ? "karton" : "pack", created_by: izin.sesi.userId }).select("id").single();
     const h = hasil.find((x) => x.no === no)!;
     if (error || !data) { h.ok = false; h.pesan = "Gagal disimpan."; continue; }
+    const idMerek = merek.map((m) => merekId.get(m.toLowerCase()));
+    if (idMerek.some((x) => !x)) {
+      await supabase.from("products").delete().eq("id", data.id);
+      h.ok = false; h.pesan = "Merek gagal dibuat; produk tidak disimpan."; continue;
+    }
+    const { error: eMerek } = await supabase.from("product_brands").insert(idMerek.map((brand_id) => ({ product_id: data.id, brand_id: brand_id! })));
+    if (eMerek) { await supabase.from("products").delete().eq("id", data.id); h.ok = false; h.pesan = "Merek gagal disimpan; produk tidak disimpan."; continue; }
     if (v.tracking === "fixed" && isi_per_karton) {
       const { error: e2 } = await supabase.from("product_uoms").insert({ product_id: data.id, nama: "karton", faktor_ke_dasar: isi_per_karton, created_by: izin.sesi.userId });
       if (e2) { h.ok = false; h.pesan = "Produk tersimpan, isi per karton gagal."; tersimpan++; continue; }

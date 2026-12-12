@@ -34,6 +34,8 @@ begin
   insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI-NGT','Nugget UJI','fixed','pack','karton') returning id into p1;
   insert into product_uoms (product_id, nama, faktor_ke_dasar) values (p1, 'karton', 10);
   insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI-DGG','Daging UJI','catch_weight','karton','kg') returning id into p2;
+  insert into brands (nama) values ('Merek UJI');
+  insert into product_brands (product_id, brand_id) select x, (select id from brands where nama = 'Merek UJI') from unnest(array[p1, p2]) x;
   insert into suppliers (nama) values ('Pemasok UJI') returning id into sup;
   insert into customers (nama, price_list_id, sales_user_id, limit_kredit, tempo_hari, wa_nomor) values ('Pelanggan A UJI', pl, u_sales1, 5000000, 14, '628123456789') returning id into c1;
   insert into customers (nama, price_list_id, sales_user_id, limit_kredit, tempo_hari) values ('Pelanggan B UJI', pl, u_sales2, 5000000, 14) returning id into c2;

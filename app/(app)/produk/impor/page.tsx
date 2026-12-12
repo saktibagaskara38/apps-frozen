@@ -18,7 +18,7 @@ export default async function ImporProduk() {
       </div>
       <p className="max-w-prose text-sm text-muted">
         Unduh templat, isi, lalu pilih berkasnya. Anda melihat pratinjau dan baris yang bermasalah sebelum apa pun disimpan.
-        Kolom tracking diisi <code>tetap</code> atau <code>variabel</code>; satuan_harga diisi <code>pack</code>, <code>karton</code>, atau <code>kg</code>. Kategori harus sudah ada.
+        Kolom tracking diisi <code>tetap</code> atau <code>variabel</code>; satuan_harga diisi <code>pack</code>, <code>karton</code>, atau <code>kg</code>. Kategori harus sudah ada. Kolom merek wajib; untuk beberapa merek pisahkan dengan titik koma (mis. <code>Fiesta;Belfoods</code>), merek baru dibuat otomatis.
       </p>
       <ImporCsv judulTemplat="templat-produk.csv" templat={TEMPLAT_PRODUK} kolomWajib={["sku", "nama"]} aksi={imporProduk} kembali="/produk" />
     </div>

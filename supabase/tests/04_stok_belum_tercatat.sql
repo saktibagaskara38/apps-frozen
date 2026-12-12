@@ -23,6 +23,7 @@ begin
   select id into pl from price_lists where nama = 'Agen';
   insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI4-BKS','Bakso UJI4','fixed','pack','pack') returning id into pf;
   insert into products (sku, nama, tracking, base_uom, pricing_unit) values ('UJI4-AYM','Ayam UJI4','catch_weight','karton','kg') returning id into pc;
+  insert into brands (nama) values ('Merek UJI04'); insert into product_brands (product_id, brand_id) select id, (select id from brands where nama = 'Merek UJI04') from products where sku like 'UJI4-%';
   insert into price_list_items (price_list_id, product_id, harga) values (pl, pf, 100000), (pl, pc, 40000);
   insert into customers (nama, price_list_id, sales_user_id, limit_kredit, tempo_hari) values ('Pelanggan UJI4', pl, u_sales, 0, 7) returning id into c;
   update settings set batas_stok_belum_tercatat_rp = 1000000, stok_belum_tercatat_sampai = null;
