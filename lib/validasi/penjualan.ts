@@ -45,16 +45,24 @@ export const skemaBelumTercatat = z.object({
   alasan: z.string().trim().min(3, "Alasan wajib diisi (minimal 3 karakter)").max(300, "Alasan maksimal 300 karakter"),
   tgl_kedaluwarsa: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid").or(z.literal("")).default(""),
 });
+export const skemaTerima = z.object({
+  supplier_id: uuid("Pilih pemasok"),
+  harga_beli: angkaBulat("Harga beli", 1, 1_000_000_000),
+  tgl_kedaluwarsa: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Isi tanggal kedaluwarsa"),
+  nomor_batch: z.string().trim().max(40, "Nomor batch maksimal 40 karakter").default(""),
+});
 export const skemaPick = z.object({
   order_item_id: uuid("Baris order tidak valid"),
   batch_id: z.string().uuid("Pilih batch").nullish(),
   belum_tercatat: skemaBelumTercatat.nullish(),
+  terima: skemaTerima.nullish(),
   location_id: z.string().uuid().nullish(),
   carton_id: z.string().uuid().nullish(),
   qty_dasar: z.coerce.number().int().min(1, "Jumlah minimal 1").max(1_000_000),
   berat_text: z.string().max(20).default(""),
   alasan_ganti_batch: z.string().trim().max(300).default(""),
-}).refine((p) => p.batch_id || p.belum_tercatat, { path: ["batch_id"], message: "Pilih batch atau stok belum tercatat" });
+}).refine((p) => p.batch_id || p.belum_tercatat || p.terima, { path: ["batch_id"], message: "Pilih batch, stok belum tercatat, atau terima dari pemasok" })
+  .refine((p) => !(p.belum_tercatat && p.terima), { path: ["terima"], message: "Pilih salah satu sumber barang" });
 export const skemaPicking = z.object({
   order_id: uuid("Order tidak valid"),
   picks: z.array(skemaPick).min(1, "Belum ada barang yang dipilih").max(500),

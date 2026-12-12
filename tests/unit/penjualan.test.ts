@@ -80,3 +80,21 @@ describe("ubah harga pada order", () => {
     expect(order({ harga_ubah: "-1", alasan_harga: "nego langganan" }).success).toBe(false);
   });
 });
+
+describe("picking terima dari pemasok", () => {
+  const dasar = { order_item_id: id, qty_dasar: 4 };
+  const terima = { supplier_id: id2, harga_beli: "40000", tgl_kedaluwarsa: "2027-01-31", nomor_batch: "" };
+  it("menerima pick tanpa batch bila data terima lengkap", () => {
+    const r = skemaPicking.safeParse({ order_id: id, picks: [{ ...dasar, terima }] });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.picks[0]?.terima?.harga_beli).toBe(40000);
+  });
+  it("menolak harga beli kosong, tanggal kosong, atau pemasok tidak valid", () => {
+    expect(skemaPicking.safeParse({ order_id: id, picks: [{ ...dasar, terima: { ...terima, harga_beli: "0" } }] }).success).toBe(false);
+    expect(skemaPicking.safeParse({ order_id: id, picks: [{ ...dasar, terima: { ...terima, tgl_kedaluwarsa: "" } }] }).success).toBe(false);
+    expect(skemaPicking.safeParse({ order_id: id, picks: [{ ...dasar, terima: { ...terima, supplier_id: "x" } }] }).success).toBe(false);
+  });
+  it("menolak dua sumber sekaligus", () => {
+    expect(skemaPicking.safeParse({ order_id: id, picks: [{ ...dasar, terima, belum_tercatat: { alasan: "stok lama" } }] }).success).toBe(false);
+  });
+});

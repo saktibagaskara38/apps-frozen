@@ -123,6 +123,11 @@ export async function konfirmasiPicking(_prev: Status, form: FormData): Promise<
       if (b.galat || b.gram.length !== 1) errors[`picks.${i}.berat_text`] = b.galat ?? "Isi satu angka berat";
       else berat = b.gram[0];
     }
+    if (k.terima) {
+      if (izin.sesi.peran === "gudang") errors[`picks.${i}.terima`] = "Hanya admin atau owner yang boleh mencatat penerimaan dari pemasok";
+      if (berat == null && k.berat_text.trim() !== "") errors[`picks.${i}.berat_text`] = "Isi satu angka berat";
+      return { terima: true as const, line: { order_item_id: k.order_item_id, supplier_id: k.terima.supplier_id, harga_beli: k.terima.harga_beli, tgl_kedaluwarsa: k.terima.tgl_kedaluwarsa, nomor_batch: k.terima.nomor_batch || undefined, qty_dasar: k.qty_dasar, berat_gram: berat } };
+    }
     if (k.belum_tercatat) {
       const bt = { alasan: k.belum_tercatat.alasan, tgl_kedaluwarsa: k.belum_tercatat.tgl_kedaluwarsa || undefined, qty_dasar: k.qty_dasar, berat_gram: berat };
       return { order_item_id: k.order_item_id, belum_tercatat: bt };
@@ -131,7 +136,11 @@ export async function konfirmasiPicking(_prev: Status, form: FormData): Promise<
   });
   if (Object.keys(errors).length) return { errors, error: "Ada berat timbang yang tidak valid." };
   const supabase = await createClient();
-  const { data: dn, error } = await supabase.rpc("confirm_picks", { p_order: p.data.order_id, p_picks: picks });
+  const garisTerima = picks.flatMap((x) => ("terima" in x ? [x.line] : []));
+  const biasa = picks.flatMap((x) => ("terima" in x ? [] : [x]));
+  const { data: dn, error } = garisTerima.length
+    ? await supabase.rpc("receive_and_pick", { p_order: p.data.order_id, p_lines: JSON.parse(JSON.stringify(garisTerima)), p_picks: biasa })
+    : await supabase.rpc("confirm_picks", { p_order: p.data.order_id, p_picks: biasa });
   if (error) return { error: sebagaiGalat(error, "Gagal menyimpan picking.") };
   revalidatePath("/penjualan"); revalidatePath("/stok");
   redirect(`/penjualan/order/${p.data.order_id}?sj=${dn}`);

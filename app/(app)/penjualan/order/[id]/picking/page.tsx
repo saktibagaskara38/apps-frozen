@@ -21,11 +21,12 @@ export default async function Picking({ params }: { params: Promise<{ id: string
   }));
   const hariIni = hariIniDi(usaha?.timezone);
   const masaBerlaku = !usaha?.stok_belum_tercatat_sampai || usaha.stok_belum_tercatat_sampai >= hariIni;
+  const { data: pemasokRaw } = ["owner", "admin"].includes(sesi.peran) ? await supabase.from("suppliers").select("id, nama").eq("aktif", true).order("nama") : { data: null };
   const baris: BarisPick[] = o.sales_order_items.map((it) => ({ id: it.id, nama: it.products?.nama ?? "", sku: it.products?.sku ?? "", tracking: it.products?.tracking ?? "fixed", qty: it.qty_dasar, bolehBelumTercatat: masaBerlaku && !it.products?.stok_awal_selesai }));
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Picking order {o.nomor} · {o.customers?.nama}</h1>
-      <FormPicking orderId={o.id} baris={baris} usul={usul} batasRp={sesi.peran === "gudang" ? Number(usaha?.batas_stok_belum_tercatat_rp ?? 0) : 0} />
+      <FormPicking orderId={o.id} baris={baris} usul={usul} batasRp={sesi.peran === "gudang" ? Number(usaha?.batas_stok_belum_tercatat_rp ?? 0) : 0} pemasok={pemasokRaw} />
     </div>
   );
 }

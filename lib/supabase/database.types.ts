@@ -199,6 +199,34 @@ export type Database = {
           },
         ]
       }
+      brands: {
+        Row: {
+          aktif: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          nama: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aktif?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nama: string
+          updated_at?: string
+        }
+        Update: {
+          aktif?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nama?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           aktif: boolean
@@ -1405,6 +1433,47 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      product_brands: {
+        Row: {
+          brand_id: string
+          created_at: string
+          product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_id: string
+          created_at?: string
+          product_id: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_brands_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_brands_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_brands_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_stock_product"
+            referencedColumns: ["product_id"]
+          },
+        ]
       }
       product_costs: {
         Row: {
@@ -2718,6 +2787,10 @@ export type Database = {
       place_purchase_order: { Args: { p_po: string }; Returns: undefined }
       receipt_item_nilai: { Args: { p_item: string }; Returns: number }
       receipt_item_price: { Args: { p_item: string }; Returns: number }
+      receive_and_pick: {
+        Args: { p_lines: Json; p_order: string; p_picks?: Json }
+        Returns: string
+      }
       record_payment: {
         Args: {
           p_alloc: Json
