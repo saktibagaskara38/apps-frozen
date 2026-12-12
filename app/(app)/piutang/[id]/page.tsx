@@ -47,6 +47,7 @@ export default async function PiutangPelanggan({ params }: { params: Promise<{ i
       {keu && (
         <div className="flex flex-wrap items-start gap-3">
           <Link href={`/piutang/${c.id}/bayar`} className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-accent-ink">Catat pembayaran</Link>
+          <Link href={`/piutang/${c.id}/saldo-awal`} className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-sm font-medium">Saldo piutang awal</Link>
         </div>
       )}
       {rincian.length > 0 && (
@@ -69,7 +70,7 @@ export default async function PiutangPelanggan({ params }: { params: Promise<{ i
           <Kartu><ul className="divide-y divide-line">
             {faktur.map((f) => (
               <li key={f.invoice_id}><Link href={`/penjualan/faktur/${f.invoice_id}`} className="flex min-h-14 flex-wrap items-center gap-x-3 px-4 py-2 hover:bg-bg">
-                <span className="min-w-0 flex-1 basis-40"><span className="block font-medium">{f.nomor}</span><span className="text-xs text-muted">Jatuh tempo {formatTanggal(f.jatuh_tempo ?? "")}{f.site_id && namaProyek.get(f.site_id) ? ` · ${namaProyek.get(f.site_id)}` : ""}</span></span>
+                <span className="min-w-0 flex-1 basis-40"><span className="block font-medium">{f.nomor}{f.saldo_awal ? " · Saldo awal" : ""}</span><span className="text-xs text-muted">Jatuh tempo {formatTanggal(f.jatuh_tempo ?? "")}{f.site_id && namaProyek.get(f.site_id) ? ` · ${namaProyek.get(f.site_id)}` : ""}</span></span>
                 {Number(f.hari_terlambat) > 0 ? <Lencana nada={Number(f.hari_terlambat) > 14 ? "crit" : "warn"}>Terlambat {String(f.hari_terlambat)} hari</Lencana> : <Lencana nada="info">Belum jatuh tempo</Lencana>}
                 <span className="font-medium tabular-nums">{formatRupiah(Number(f.sisa))}</span></Link></li>
             ))}

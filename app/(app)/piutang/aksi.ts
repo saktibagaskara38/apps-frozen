@@ -73,3 +73,28 @@ export async function catatPengingat(_prev: Status, form: FormData): Promise<Sta
   revalidatePath(`/piutang/${cust.data}`);
   return { ok: true };
 }
+
+const skemaSaldoAwal = z.object({
+  customer_id: z.string().uuid("Pelanggan tidak valid"),
+  jumlah: z.coerce.number({ error: "Jumlah harus berupa angka" }).int("Jumlah harus bilangan bulat").min(1, "Jumlah minimal Rp1").max(100_000_000_000, "Jumlah terlalu besar"),
+  tgl: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid"),
+  jatuh_tempo: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "Tanggal tidak valid"),
+  site_id: z.string().uuid().or(z.literal("")),
+  catatan: z.string().trim().max(300, "Maksimal 300 karakter"),
+});
+
+/** Catat tagihan lama pelanggan sebelum aplikasi dipakai (faktur saldo awal, tanpa item). */
+export async function catatSaldoAwal(_prev: Status, form: FormData): Promise<Status> {
+  const izin = await izinkan("owner", "admin", "keuangan");
+  if ("error" in izin) return { error: izin.error };
+  const p = skemaSaldoAwal.safeParse({ customer_id: teks(form, "customer_id"), jumlah: teks(form, "jumlah"), tgl: teks(form, "tgl"), jatuh_tempo: teks(form, "jatuh_tempo"), site_id: teks(form, "site_id"), catatan: teks(form, "catatan") });
+  if (!p.success) return { errors: galatJalur(p.error), error: "Ada isian yang perlu diperbaiki." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("catat_saldo_piutang_awal", {
+    p_customer: p.data.customer_id, p_jumlah: p.data.jumlah, p_tgl: p.data.tgl,
+    p_jatuh_tempo: p.data.jatuh_tempo || undefined, p_catatan: p.data.catatan || undefined, p_site: p.data.site_id || undefined,
+  });
+  if (error) return { error: sebagaiGalat(error, "Gagal mencatat saldo awal.") };
+  revalidatePath("/piutang"); revalidatePath(`/piutang/${p.data.customer_id}`);
+  return { ok: true };
+}

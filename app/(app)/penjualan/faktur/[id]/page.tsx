@@ -30,6 +30,7 @@ export default async function DetailFaktur({ params }: { params: Promise<{ id: s
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">Faktur {f.nomor}</h1>
+        {f.saldo_awal && <Lencana nada="info">Saldo awal</Lencana>}
         {batal ? <Lencana nada="crit">Batal</Lencana> : f.status === "lunas" || sisa <= 0 ? <Lencana nada="ok">Lunas</Lencana> : <Lencana nada="info">Terbit</Lencana>}
         <Link href="/penjualan?t=faktur" className="ml-auto min-h-11 content-center text-sm font-medium text-accent underline underline-offset-2">Semua faktur</Link>
       </div>
@@ -41,7 +42,7 @@ export default async function DetailFaktur({ params }: { params: Promise<{ id: s
         <p><span className="text-muted">Sisa tagihan</span><br /><span className="font-semibold tabular-nums">{formatRupiah(batal ? 0 : sisa)}</span></p>
       </Kartu>
       <Kartu>
-        <ul className="divide-y divide-line">
+        {f.saldo_awal ? <p className="p-4 text-sm text-muted">{f.catatan ?? "Saldo piutang awal"}. Tagihan lama sebelum aplikasi dipakai, tanpa rincian barang.</p> : <ul className="divide-y divide-line">
           {items.map((i) => (
             <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
               <span className="min-w-0 flex-1 basis-48"><span className="block font-medium">{i.deskripsi}</span><span className="text-xs text-muted">Batch {i.nomor_batch ?? "-"}</span></span>
@@ -49,7 +50,7 @@ export default async function DetailFaktur({ params }: { params: Promise<{ id: s
               <span className="w-28 text-right text-sm font-medium tabular-nums">{formatRupiah(Number(i.jumlah))}</span>
             </li>
           ))}
-        </ul>
+        </ul>}
         <dl className="space-y-1 border-t border-line p-4 text-right text-sm">
           <div><dt className="inline text-muted">Subtotal </dt><dd className="inline tabular-nums">{formatRupiah(Number(f.subtotal))}</dd></div>
           {f.is_pkp && <div><dt className="inline text-muted">DPP </dt><dd className="inline tabular-nums">{formatRupiah(Number(f.dpp))}</dd></div>}

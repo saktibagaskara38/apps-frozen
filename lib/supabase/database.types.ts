@@ -902,6 +902,7 @@ export type Database = {
           nomor: string
           order_id: string | null
           ppn: number
+          saldo_awal: boolean
           sales_user_id: string | null
           site_id: string | null
           status: Database["public"]["Enums"]["invoice_status"]
@@ -927,6 +928,7 @@ export type Database = {
           nomor: string
           order_id?: string | null
           ppn?: number
+          saldo_awal?: boolean
           sales_user_id?: string | null
           site_id?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
@@ -951,6 +953,7 @@ export type Database = {
           nomor?: string
           order_id?: string | null
           ppn?: number
+          saldo_awal?: boolean
           sales_user_id?: string | null
           site_id?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
@@ -2503,6 +2506,7 @@ export type Database = {
           jatuh_tempo: string | null
           kredit_retur: number | null
           nomor: string | null
+          saldo_awal: boolean | null
           sales_user_id: string | null
           sisa: number | null
           site_id: string | null
@@ -2752,6 +2756,17 @@ export type Database = {
       cancel_document: {
         Args: { p_alasan: string; p_id: string; p_type: string }
         Returns: undefined
+      }
+      catat_saldo_piutang_awal: {
+        Args: {
+          p_catatan?: string
+          p_customer: string
+          p_jatuh_tempo?: string
+          p_jumlah: number
+          p_site?: string
+          p_tgl: string
+        }
+        Returns: string
       }
       confirm_goods_receipt: {
         Args: { p_receipt_id: string }
