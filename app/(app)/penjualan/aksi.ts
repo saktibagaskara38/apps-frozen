@@ -122,7 +122,11 @@ export async function konfirmasiPicking(_prev: Status, form: FormData): Promise<
       if (b.galat || b.gram.length !== 1) errors[`picks.${i}.berat_text`] = b.galat ?? "Isi satu angka berat";
       else berat = b.gram[0];
     }
-    return { order_item_id: k.order_item_id, batch_id: k.batch_id, location_id: k.location_id ?? undefined, carton_id: k.carton_id ?? undefined, qty_dasar: k.qty_dasar, berat_gram: berat, alasan_ganti_batch: k.alasan_ganti_batch || undefined };
+    if (k.belum_tercatat) {
+      const bt = { alasan: k.belum_tercatat.alasan, tgl_kedaluwarsa: k.belum_tercatat.tgl_kedaluwarsa || undefined, qty_dasar: k.qty_dasar, berat_gram: berat };
+      return { order_item_id: k.order_item_id, belum_tercatat: bt };
+    }
+    return { order_item_id: k.order_item_id, batch_id: k.batch_id ?? undefined, location_id: k.location_id ?? undefined, carton_id: k.carton_id ?? undefined, qty_dasar: k.qty_dasar, berat_gram: berat, alasan_ganti_batch: k.alasan_ganti_batch || undefined };
   });
   if (Object.keys(errors).length) return { errors, error: "Ada berat timbang yang tidak valid." };
   const supabase = await createClient();

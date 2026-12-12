@@ -6,7 +6,7 @@ import { galatDari, izinkan, kosongKeNull, pesanDb, teks, type Status } from "@/
 import { createClient } from "@/lib/supabase/server";
 import { skemaNama, skemaProduk } from "@/lib/validasi/master";
 
-const KOLOM = ["sku", "nama", "category_id", "tracking", "pricing_unit", "isi_per_karton", "shelf_life_days", "min_stock", "izin_edar_bpom", "halal_no", "aktif"] as const;
+const KOLOM = ["sku", "nama", "category_id", "tracking", "pricing_unit", "isi_per_karton", "shelf_life_days", "min_stock", "izin_edar_bpom", "halal_no", "stok_awal_selesai", "aktif"] as const;
 
 export async function simpanProduk(_prev: Status, form: FormData): Promise<Status> {
   const izin = await izinkan("owner", "admin");

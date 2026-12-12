@@ -36,15 +36,20 @@ export function perkiraanBeratGram(teks: string): { gram: number | null; galat: 
   return { gram: b.gram[0]!, galat: null };
 }
 
+export const skemaBelumTercatat = z.object({
+  alasan: z.string().trim().min(3, "Alasan wajib diisi (minimal 3 karakter)").max(300, "Alasan maksimal 300 karakter"),
+  tgl_kedaluwarsa: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid").or(z.literal("")).default(""),
+});
 export const skemaPick = z.object({
   order_item_id: uuid("Baris order tidak valid"),
-  batch_id: uuid("Pilih batch"),
+  batch_id: z.string().uuid("Pilih batch").nullish(),
+  belum_tercatat: skemaBelumTercatat.nullish(),
   location_id: z.string().uuid().nullish(),
   carton_id: z.string().uuid().nullish(),
   qty_dasar: z.coerce.number().int().min(1, "Jumlah minimal 1").max(1_000_000),
   berat_text: z.string().max(20).default(""),
   alasan_ganti_batch: z.string().trim().max(300).default(""),
-});
+}).refine((p) => p.batch_id || p.belum_tercatat, { path: ["batch_id"], message: "Pilih batch atau stok belum tercatat" });
 export const skemaPicking = z.object({
   order_id: uuid("Order tidak valid"),
   picks: z.array(skemaPick).min(1, "Belum ada barang yang dipilih").max(500),

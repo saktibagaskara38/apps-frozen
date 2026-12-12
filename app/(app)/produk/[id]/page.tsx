@@ -20,7 +20,7 @@ export default async function UbahProduk({ params }: { params: Promise<{ id: str
       <FormProduk bolehUbah={bolehUbah} kategori={kategori ?? []}
         awal={{ id: p.id, sku: p.sku, nama: p.nama, category_id: p.category_id, tracking: p.tracking, pricing_unit: p.pricing_unit,
           isi_per_karton: p.tracking === "fixed" && karton && karton.faktor_ke_dasar > 1 ? karton.faktor_ke_dasar : null,
-          shelf_life_days: p.shelf_life_days, min_stock: p.min_stock, izin_edar_bpom: p.izin_edar_bpom, halal_no: p.halal_no, aktif: p.aktif }} />
+          shelf_life_days: p.shelf_life_days, min_stock: p.min_stock, izin_edar_bpom: p.izin_edar_bpom, halal_no: p.halal_no, stok_awal_selesai: p.stok_awal_selesai, aktif: p.aktif }} />
     </div>
   );
 }

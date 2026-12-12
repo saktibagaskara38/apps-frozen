@@ -22,6 +22,7 @@ export const skemaProduk = z
     min_stock: angka("Stok minimum", 0, 10_000_000),
     izin_edar_bpom: teksOpsi(40, "Izin edar BPOM"),
     halal_no: teksOpsi(40, "Nomor halal"),
+    stok_awal_selesai: bool,
     aktif: bool,
   })
   .superRefine((v, ctx) => {

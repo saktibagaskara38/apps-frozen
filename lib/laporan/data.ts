@@ -9,6 +9,7 @@ export const JENIS_LAPORAN = [
   { kode: "nilai-stok", nama: "Nilai stok", pakaiTanggal: false },
   { kode: "kedaluwarsa", nama: "Batch hampir kedaluwarsa", pakaiTanggal: false },
   { kode: "pph", nama: "Rekap PPh final", pakaiTanggal: true },
+  { kode: "stok-belum-tercatat", nama: "Stok belum tercatat", pakaiTanggal: true },
 ] as const;
 export type KodeLaporan = (typeof JENIS_LAPORAN)[number]["kode"];
 export const adalahLaporan = (k: string): k is KodeLaporan => JENIS_LAPORAN.some((j) => j.kode === k);
@@ -126,6 +127,27 @@ export async function bangunLaporan(sb: SupabaseClient, kode: KodeLaporan, dari:
     const baris = [...grup.entries()].map(([produk, g]) => ({ produk, qty: g.qty, berat_kg: g.kw ? g.berat / 1000 : null, nilai: g.nilai })).sort((a, b) => b.nilai - a.nilai);
     return { judul: "Nilai stok", kolom: [{ kunci: "produk", label: "Produk", tipe: "teks" }, { kunci: "qty", label: "Jumlah (pack/karton)", tipe: "angka" }, { kunci: "berat_kg", label: "Berat (kg)", tipe: "angka" }, { kunci: "nilai", label: "Nilai (HPP)", tipe: "rupiah" }],
       baris, total: { produk: "Total", nilai: jumlahkan(baris, "nilai") }, catatan: "Nilai = saldo × HPP rata-rata tiap batch, termasuk stok karantina." };
+  }
+
+  if (kode === "stok-belum-tercatat") {
+    const { data: usaha } = await sb.from("settings").select("timezone").maybeSingle();
+    const ofset = usaha?.timezone === "Asia/Jayapura" ? "+09:00" : usaha?.timezone === "Asia/Makassar" ? "+08:00" : "+07:00";
+    const akhir = new Date(`${sampai}T00:00:00Z`); akhir.setUTCDate(akhir.getUTCDate() + 1);
+    const data = await ambilSemua<{ created_at: string; qty_dasar: number; berat_gram: number; nilai_jual: number; hpp_perkiraan: number; alasan: string; products: { nama: string; tracking: string } | Array<{ nama: string; tracking: string }> | null }>((a, b) =>
+      sb.from("unrecorded_stock_log").select("created_at, qty_dasar, berat_gram, nilai_jual, hpp_perkiraan, alasan, products(nama, tracking)")
+        .gte("created_at", `${dari}T00:00:00${ofset}`).lt("created_at", `${akhir.toISOString().slice(0, 10)}T00:00:00${ofset}`).order("created_at").range(a, b));
+    const baris = data.map((d) => {
+      const tgl = new Date(new Date(d.created_at).getTime() + Number(ofset.slice(0, 3)) * 3_600_000);
+      const senin = new Date(tgl); senin.setUTCDate(senin.getUTCDate() - ((senin.getUTCDay() + 6) % 7));
+      const pr = Array.isArray(d.products) ? d.products[0] : d.products;
+      const kw = pr?.tracking === "catch_weight";
+      return { minggu: senin.toISOString().slice(0, 10), tgl: tgl.toISOString().slice(0, 10), produk: pr?.nama ?? "-", qty: Number(d.qty_dasar), berat_kg: kw ? Number(d.berat_gram) / 1000 : null,
+        nilai_jual: Number(d.nilai_jual), hpp: Number(d.hpp_perkiraan), alasan: d.alasan };
+    }).sort((x, y) => y.tgl.localeCompare(x.tgl));
+    return { judul: "Stok belum tercatat", kolom: [{ kunci: "minggu", label: "Minggu (mulai Senin)", tipe: "tanggal" }, { kunci: "tgl", label: "Tanggal", tipe: "tanggal" }, { kunci: "produk", label: "Produk", tipe: "teks" },
+      { kunci: "qty", label: "Jumlah (pack/karton)", tipe: "angka" }, { kunci: "berat_kg", label: "Berat (kg)", tipe: "angka" }, { kunci: "nilai_jual", label: "Nilai jual", tipe: "rupiah" }, { kunci: "hpp", label: "Perkiraan biaya", tipe: "rupiah" }, { kunci: "alasan", label: "Alasan", tipe: "teks" }],
+      baris, total: { minggu: "Total", nilai_jual: jumlahkan(baris, "nilai_jual"), hpp: jumlahkan(baris, "hpp") },
+      catatan: "Barang yang dijual dari stok yang belum pernah dicatat. Perkiraan biaya memakai HPP rata-rata saat ini (0 bila produk belum pernah dibeli), sehingga laba atas barang ini hanya perkiraan." };
   }
 
   // kedaluwarsa

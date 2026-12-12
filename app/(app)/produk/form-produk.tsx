@@ -10,10 +10,10 @@ import { simpanProduk } from "./aksi";
 export type ProdukAwal = {
   id?: string; sku: string; nama: string; category_id: string | null; tracking: "fixed" | "catch_weight";
   pricing_unit: "pack" | "karton" | "kg"; isi_per_karton: number | null; shelf_life_days: number | null; min_stock: number;
-  izin_edar_bpom: string | null; halal_no: string | null; aktif: boolean;
+  izin_edar_bpom: string | null; halal_no: string | null; stok_awal_selesai: boolean; aktif: boolean;
 };
 
-const KOSONG: ProdukAwal = { sku: "", nama: "", category_id: null, tracking: "fixed", pricing_unit: "pack", isi_per_karton: null, shelf_life_days: null, min_stock: 0, izin_edar_bpom: null, halal_no: null, aktif: true };
+const KOSONG: ProdukAwal = { sku: "", nama: "", category_id: null, tracking: "fixed", pricing_unit: "pack", isi_per_karton: null, shelf_life_days: null, min_stock: 0, izin_edar_bpom: null, halal_no: null, stok_awal_selesai: false, aktif: true };
 
 export function FormProduk({ awal = KOSONG, kategori, bolehUbah }: { awal?: ProdukAwal; kategori: Array<{ id: string; nama: string }>; bolehUbah: boolean }) {
   const [s, aksi] = useActionState<Status, FormData>(simpanProduk, {});
@@ -68,7 +68,12 @@ export function FormProduk({ awal = KOSONG, kategori, bolehUbah }: { awal?: Prod
             <input type="checkbox" name="aktif" defaultChecked={awal.aktif} className="size-5" />
             <span className="text-sm font-medium">Produk aktif</span>
           </label>
-          <p className="text-xs text-muted">Produk yang pernah bertransaksi tidak dihapus; nonaktifkan agar tidak muncul di transaksi baru.</p>
+          <label className="mt-2 flex min-h-11 items-center gap-3">
+            <input type="checkbox" name="stok_awal_selesai" defaultChecked={awal.stok_awal_selesai} className="size-5" />
+            <span className="text-sm font-medium">Stok produk ini sudah tercatat lengkap</span>
+          </label>
+          <p className="text-xs text-muted">Bila dicentang, pilihan &quot;stok belum tercatat&quot; tidak muncul lagi saat picking produk ini. Centang setelah stok awalnya selesai dihitung.</p>
+          <p className="mt-2 text-xs text-muted">Produk yang pernah bertransaksi tidak dihapus; nonaktifkan agar tidak muncul di transaksi baru.</p>
         </Kartu>
         {bolehUbah && <Tombol type="submit" menyimpan>Simpan produk</Tombol>}
       </fieldset>

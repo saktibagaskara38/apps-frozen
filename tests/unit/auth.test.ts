@@ -87,7 +87,7 @@ describe("validasi pengaturan", () => {
   const dasar = {
     nama_usaha: "Usaha Uji", alamat: "", telp: "", is_pkp: false, npwp: "", tarif_ppn_persen: "12",
     dpp_faktor_pembilang: "11", dpp_faktor_penyebut: "12", tarif_pph_final_permil: "5", timezone: "Asia/Jakarta",
-    ambang_umur_kuning_hari: "30", ambang_umur_merah_hari: "14", ambang_tunggakan_hari: "14", suhu_maks_terima_c: "-18",
+    ambang_umur_kuning_hari: "30", ambang_umur_merah_hari: "14", ambang_tunggakan_hari: "14", suhu_maks_terima_c: "-18", batas_stok_belum_tercatat_rp: "2000000", stok_belum_tercatat_sampai: "",
     info_pembayaran: "", prefix_po: "po", prefix_penerimaan: "GR", prefix_order: "SO", prefix_surat_jalan: "SJ",
     prefix_faktur: "FKT", prefix_pembayaran: "KWT", prefix_credit_note: "CN",
   };

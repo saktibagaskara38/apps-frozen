@@ -120,6 +120,7 @@ export type Database = {
       }
       batches: {
         Row: {
+          asal: string
           catatan_terima: string | null
           created_at: string
           created_by: string | null
@@ -136,6 +137,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          asal?: string
           catatan_terima?: string | null
           created_at?: string
           created_by?: string | null
@@ -151,6 +153,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          asal?: string
           catatan_terima?: string | null
           created_at?: string
           created_by?: string | null
@@ -1501,6 +1504,7 @@ export type Database = {
           pricing_unit: Database["public"]["Enums"]["pricing_unit_t"]
           shelf_life_days: number | null
           sku: string
+          stok_awal_selesai: boolean
           tracking: Database["public"]["Enums"]["tracking_type"]
           updated_at: string
         }
@@ -1519,6 +1523,7 @@ export type Database = {
           pricing_unit?: Database["public"]["Enums"]["pricing_unit_t"]
           shelf_life_days?: number | null
           sku: string
+          stok_awal_selesai?: boolean
           tracking?: Database["public"]["Enums"]["tracking_type"]
           updated_at?: string
         }
@@ -1536,6 +1541,7 @@ export type Database = {
           pricing_unit?: Database["public"]["Enums"]["pricing_unit_t"]
           shelf_life_days?: number | null
           sku?: string
+          stok_awal_selesai?: boolean
           tracking?: Database["public"]["Enums"]["tracking_type"]
           updated_at?: string
         }
@@ -1976,6 +1982,7 @@ export type Database = {
           ambang_tunggakan_hari: number
           ambang_umur_kuning_hari: number
           ambang_umur_merah_hari: number
+          batas_stok_belum_tercatat_rp: number
           created_at: string
           created_by: string | null
           dpp_faktor_pembilang: number
@@ -1994,6 +2001,7 @@ export type Database = {
           prefix_po: string
           prefix_surat_jalan: string
           singleton: boolean
+          stok_belum_tercatat_sampai: string | null
           suhu_maks_terima_c: number
           tarif_pph_final_permil: number
           tarif_ppn_persen: number
@@ -2007,6 +2015,7 @@ export type Database = {
           ambang_tunggakan_hari?: number
           ambang_umur_kuning_hari?: number
           ambang_umur_merah_hari?: number
+          batas_stok_belum_tercatat_rp?: number
           created_at?: string
           created_by?: string | null
           dpp_faktor_pembilang?: number
@@ -2025,6 +2034,7 @@ export type Database = {
           prefix_po?: string
           prefix_surat_jalan?: string
           singleton?: boolean
+          stok_belum_tercatat_sampai?: string | null
           suhu_maks_terima_c?: number
           tarif_pph_final_permil?: number
           tarif_ppn_persen?: number
@@ -2037,6 +2047,7 @@ export type Database = {
           ambang_tunggakan_hari?: number
           ambang_umur_kuning_hari?: number
           ambang_umur_merah_hari?: number
+          batas_stok_belum_tercatat_rp?: number
           created_at?: string
           created_by?: string | null
           dpp_faktor_pembilang?: number
@@ -2055,6 +2066,7 @@ export type Database = {
           prefix_po?: string
           prefix_surat_jalan?: string
           singleton?: boolean
+          stok_belum_tercatat_sampai?: string | null
           suhu_maks_terima_c?: number
           tarif_pph_final_permil?: number
           tarif_ppn_persen?: number
@@ -2158,6 +2170,98 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      unrecorded_stock_log: {
+        Row: {
+          alasan: string
+          batch_id: string
+          berat_gram: number
+          created_at: string
+          created_by: string | null
+          delivery_note_id: string
+          hpp_perkiraan: number
+          id: string
+          nilai_jual: number
+          order_item_id: string
+          pick_id: string
+          product_id: string
+          qty_dasar: number
+        }
+        ComputedFields: never
+        Insert: {
+          alasan: string
+          batch_id: string
+          berat_gram?: number
+          created_at?: string
+          created_by?: string | null
+          delivery_note_id: string
+          hpp_perkiraan: number
+          id?: string
+          nilai_jual: number
+          order_item_id: string
+          pick_id: string
+          product_id: string
+          qty_dasar: number
+        }
+        Update: {
+          alasan?: string
+          batch_id?: string
+          berat_gram?: number
+          created_at?: string
+          created_by?: string | null
+          delivery_note_id?: string
+          hpp_perkiraan?: number
+          id?: string
+          nilai_jual?: number
+          order_item_id?: string
+          pick_id?: string
+          product_id?: string
+          qty_dasar?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unrecorded_stock_log_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unrecorded_stock_log_delivery_note_id_fkey"
+            columns: ["delivery_note_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_notes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unrecorded_stock_log_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "sales_order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unrecorded_stock_log_pick_id_fkey"
+            columns: ["pick_id"]
+            isOneToOne: false
+            referencedRelation: "picks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unrecorded_stock_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unrecorded_stock_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_stock_product"
+            referencedColumns: ["product_id"]
+          },
+        ]
       }
       warehouses: {
         Row: {
@@ -2559,6 +2663,7 @@ export type Database = {
       lock_batch: {
         Args: { p_batch: string }
         Returns: {
+          asal: string
           catatan_terima: string | null
           created_at: string
           created_by: string | null
@@ -2614,6 +2719,21 @@ export type Database = {
           p_tgl: string
         }
         Returns: string
+      }
+      record_unrecorded_stock: {
+        Args: {
+          p_dn: string
+          p_it: Omit<
+            Database["public"]["Tables"]["sales_order_items"]["Row"],
+            Database["public"]["Tables"]["sales_order_items"]["ComputedFields"]
+          >
+          p_prod: Omit<
+            Database["public"]["Tables"]["products"]["Row"],
+            Database["public"]["Tables"]["products"]["ComputedFields"]
+          >
+          p_spec: Json
+        }
+        Returns: Json
       }
       refresh_batch_status: { Args: { p_batch: string }; Returns: undefined }
       refresh_invoice_status: {

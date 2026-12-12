@@ -45,3 +45,20 @@ describe("validasi picking", () => {
     expect(skemaPicking.safeParse({ order_id: id, picks: [{ order_item_id: id2, batch_id: id, qty_dasar: "2" }] }).success).toBe(true);
   });
 });
+
+describe("picking stok belum tercatat", () => {
+  const dasar = { order_item_id: id, qty_dasar: 3 };
+  it("menerima pick tanpa batch bila ada alasan stok belum tercatat", () => {
+    const r = skemaPicking.safeParse({ order_id: id, picks: [{ ...dasar, belum_tercatat: { alasan: "Ada di rak, belum dicatat" } }] });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.picks[0]?.belum_tercatat?.tgl_kedaluwarsa).toBe("");
+  });
+  it("menolak alasan kosong atau pendek", () => {
+    expect(skemaPicking.safeParse({ order_id: id, picks: [{ ...dasar, belum_tercatat: { alasan: "" } }] }).success).toBe(false);
+    expect(skemaPicking.safeParse({ order_id: id, picks: [{ ...dasar, belum_tercatat: { alasan: "ab" } }] }).success).toBe(false);
+  });
+  it("menolak pick tanpa batch dan tanpa stok belum tercatat", () => {
+    expect(skemaPicking.safeParse({ order_id: id, picks: [dasar] }).success).toBe(false);
+    expect(skemaPicking.safeParse({ order_id: id, picks: [{ ...dasar, batch_id: id2 }] }).success).toBe(true);
+  });
+});
