@@ -64,7 +64,7 @@ export async function buatOrder(_prev: Status, form: FormData): Promise<Status> 
   if (Object.keys(errors).length) return { errors, error: "Ada isian yang perlu diperbaiki." };
 
   const { data: order, error } = await supabase.from("sales_orders")
-    .insert({ customer_id: p.data.customer_id, tgl: p.data.tgl, catatan: p.data.catatan ?? null, sales_user_id: izin.sesi.userId })
+    .insert({ customer_id: p.data.customer_id, site_id: p.data.site_id, tgl: p.data.tgl, catatan: p.data.catatan ?? null, sales_user_id: izin.sesi.userId })
     .select("id").single();
   if (error || !order) return { error: sebagaiGalat(error, "Gagal membuat order. Coba lagi.") };
   const { error: e2 } = await supabase.from("sales_order_items").insert(

@@ -1,6 +1,6 @@
 import { formatRupiah, formatTanggal } from "@/lib/format";
 
-export type FakturTagihan = { invoice_id: string; nomor: string; tgl: string; jatuh_tempo: string; total: number; sudah_dibayar: number; sisa: number; hari_terlambat: number };
+export type FakturTagihan = { invoice_id: string; nomor: string; tgl: string; jatuh_tempo: string; total: number; sudah_dibayar: number; sisa: number; hari_terlambat: number; proyek?: string | null };
 export type KonteksPengingat = {
   pelanggan: { id: string; nama: string; wa_nomor: string | null; boleh_diingatkan: boolean };
   usaha: { nama_usaha: string; info_pembayaran: string };
@@ -11,7 +11,7 @@ export type KonteksPengingat = {
 
 export const VARIABEL_TEMPLAT = [
   "nama_pelanggan", "nama_usaha", "nomor_faktur", "tgl_faktur", "total", "jatuh_tempo", "sisa", "hari_terlambat",
-  "sudah_dibayar", "info_pembayaran", "daftar_faktur", "total_sisa",
+  "sudah_dibayar", "info_pembayaran", "daftar_faktur", "total_sisa", "rincian_proyek",
 ] as const;
 
 export const MAKS_FAKTUR_DALAM_PESAN = 5;
@@ -20,10 +20,22 @@ export const MAKS_PANJANG_TAUTAN = 2000;
 /** Daftar lima faktur tertua (jatuh tempo paling lama) dan ringkasan sisanya. */
 export function daftarFaktur(faktur: FakturTagihan[], maks = MAKS_FAKTUR_DALAM_PESAN): string {
   const urut = [...faktur].sort((a, b) => a.jatuh_tempo.localeCompare(b.jatuh_tempo) || a.nomor.localeCompare(b.nomor));
-  const baris = urut.slice(0, maks).map((f) => `- ${f.nomor}, jatuh tempo ${formatTanggal(f.jatuh_tempo)}, sisa ${formatRupiah(f.sisa)}`);
+  const baris = urut.slice(0, maks).map((f) => `- ${f.nomor}, jatuh tempo ${formatTanggal(f.jatuh_tempo)}, sisa ${formatRupiah(f.sisa)}${f.proyek ? ` (proyek ${f.proyek})` : ""}`);
   const sisa = urut.slice(maks);
   if (sisa.length) baris.push(`- dan ${sisa.length} faktur lain senilai ${formatRupiah(sisa.reduce((a, f) => a + f.sisa, 0))}`);
   return baris.join("\n");
+}
+
+/** Sisa tagihan per proyek. Kosong bila tidak ada faktur yang memakai proyek. */
+export function rincianProyek(faktur: FakturTagihan[]): Array<{ proyek: string; sisa: number; jumlah: number }> {
+  if (!faktur.some((f) => f.proyek)) return [];
+  const peta = new Map<string, { sisa: number; jumlah: number }>();
+  for (const f of faktur) {
+    const k = f.proyek ?? "Tanpa proyek";
+    const x = peta.get(k) ?? { sisa: 0, jumlah: 0 };
+    peta.set(k, { sisa: x.sisa + f.sisa, jumlah: x.jumlah + 1 });
+  }
+  return [...peta].map(([proyek, v]) => ({ proyek, ...v })).sort((a, b) => a.proyek.localeCompare(b.proyek));
 }
 
 /** Nilai variabel templat. Faktur acuan = yang paling lama jatuh tempo. */
@@ -37,6 +49,7 @@ export function variabelPengingat(k: KonteksPengingat): Record<string, string> {
     jatuh_tempo: f ? formatTanggal(f.jatuh_tempo) : "-", sisa: f ? formatRupiah(f.sisa) : "-",
     hari_terlambat: f ? String(Math.max(0, f.hari_terlambat)) : "0", sudah_dibayar: f ? formatRupiah(f.sudah_dibayar) : formatRupiah(0),
     daftar_faktur: daftarFaktur(k.faktur), total_sisa: formatRupiah(k.total_sisa),
+    rincian_proyek: rincianProyek(k.faktur).map((r) => `- ${r.proyek}: ${formatRupiah(r.sisa)}`).join("\n"),
   };
 }
 

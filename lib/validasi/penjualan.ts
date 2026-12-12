@@ -14,6 +14,7 @@ export const skemaItemOrder = z.object({
 
 export const skemaOrder = z.object({
   customer_id: uuid("Pilih pelanggan"),
+  site_id: z.preprocess((v) => (v === "" || v == null ? null : v), z.string().uuid("Proyek tidak valid").nullable()),
   tgl: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid"),
   catatan: teksOpsi(500),
   items: z.array(skemaItemOrder).min(1, "Tambahkan minimal satu produk").max(100, "Maksimal 100 baris"),

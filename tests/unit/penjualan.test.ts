@@ -16,6 +16,13 @@ describe("validasi order", () => {
     const dobel = skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, qty: 1 }, { product_id: id, qty: 2 }] });
     expect(dobel.success).toBe(false);
   });
+  it("proyek opsional dan harus uuid", () => {
+    const dasar = { customer_id: id, tgl: "2026-12-07", items: [{ product_id: id, qty: 1 }] };
+    const kosong = skemaOrder.safeParse({ ...dasar, site_id: "" });
+    expect(kosong.success && kosong.data.site_id).toBeNull();
+    expect(skemaOrder.safeParse({ ...dasar, site_id: id2 }).success).toBe(true);
+    expect(skemaOrder.safeParse({ ...dasar, site_id: "bukan-uuid" }).success).toBe(false);
+  });
   it("menolak pelanggan kosong", () => {
     expect(skemaOrder.safeParse({ customer_id: "", tgl: "2026-12-07", items: [{ product_id: id, qty: 1 }] }).success).toBe(false);
   });

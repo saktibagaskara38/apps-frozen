@@ -17,7 +17,7 @@ export type BarisFaktur = { deskripsi: string; nomor_batch: string | null; qty_d
 export function FakturPdf({ usaha, faktur, pelanggan, baris }: {
   usaha: Usaha;
   faktur: { nomor: string; tgl: string; jatuh_tempo: string; subtotal: number; dpp: number; ppn: number; total: number; is_pkp: boolean; tarif_ppn: number };
-  pelanggan: { nama: string; alamat: string | null };
+  pelanggan: { nama: string; alamat: string | null; proyek?: string | null };
   baris: BarisFaktur[];
 }) {
   return (
@@ -29,6 +29,7 @@ export function FakturPdf({ usaha, faktur, pelanggan, baris }: {
           <Text style={{ fontSize: 13, fontFamily: "Helvetica-Bold" }}>{faktur.is_pkp ? "FAKTUR PENJUALAN" : "FAKTUR"} {faktur.nomor}</Text>
           <Text>Tanggal: {formatTanggal(faktur.tgl)}  ·  Jatuh tempo: {formatTanggal(faktur.jatuh_tempo)}</Text>
           <Text>Kepada: {pelanggan.nama}{pelanggan.alamat ? ` — ${pelanggan.alamat}` : ""}</Text>
+          {pelanggan.proyek ? <Text>Proyek / lokasi: {pelanggan.proyek}</Text> : null}
         </View>
         <View style={[gaya.kepala, gaya.blok]}>
           <Text style={{ flex: 4 }}>Barang</Text><Text style={{ flex: 2 }}>Batch</Text>
@@ -56,7 +57,7 @@ export function FakturPdf({ usaha, faktur, pelanggan, baris }: {
 
 export function SuratJalanPdf({ usaha, sj, pelanggan, baris }: {
   usaha: Usaha; sj: { nomor: string; tgl: string; nomor_order: string | null };
-  pelanggan: { nama: string; alamat: string | null };
+  pelanggan: { nama: string; alamat: string | null; proyek?: string | null };
   baris: Array<{ nama: string; nomor_batch: string; kedaluwarsa: string; qty_dasar: number; berat_gram: number }>;
 }) {
   return (
@@ -68,6 +69,7 @@ export function SuratJalanPdf({ usaha, sj, pelanggan, baris }: {
           <Text style={{ fontSize: 13, fontFamily: "Helvetica-Bold" }}>SURAT JALAN {sj.nomor}</Text>
           <Text>Tanggal: {formatTanggal(sj.tgl)}{sj.nomor_order ? `  ·  Order ${sj.nomor_order}` : ""}</Text>
           <Text>Kepada: {pelanggan.nama}{pelanggan.alamat ? ` — ${pelanggan.alamat}` : ""}</Text>
+          {pelanggan.proyek ? <Text>Proyek / lokasi: {pelanggan.proyek}</Text> : null}
         </View>
         <View style={[gaya.kepala, gaya.blok]}>
           <Text style={{ flex: 4 }}>Barang</Text><Text style={{ flex: 2 }}>Batch</Text><Text style={{ flex: 2 }}>Kedaluwarsa</Text><Text style={[{ flex: 2 }, gaya.kanan]}>Jumlah</Text>

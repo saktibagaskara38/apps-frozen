@@ -12,15 +12,17 @@ import { buatOrder, infoPelanggan, type InfoPelanggan } from "./aksi";
 type Produk = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight"; pricing_unit: "pack" | "karton" | "kg" };
 type Baris = { product_id: string; qty: string; berat_kg_text: string };
 
-export function FormOrder({ pelanggan, produk, hariIni }: { pelanggan: Array<{ id: string; nama: string }>; produk: Produk[]; hariIni: string }) {
+export function FormOrder({ pelanggan, proyek, produk, hariIni }: { proyek: Array<{ id: string; customer_id: string; nama: string }>; pelanggan: Array<{ id: string; nama: string }>; produk: Produk[]; hariIni: string }) {
   const [s, aksi] = useActionState<Status, FormData>(buatOrder, {});
   const [cust, setCust] = useState("");
+  const [site, setSite] = useState("");
   const [tgl, setTgl] = useState(hariIni);
   const [catatan, setCatatan] = useState("");
   const [items, setItems] = useState<Baris[]>([{ product_id: "", qty: "", berat_kg_text: "" }]);
   const [info, setInfo] = useState<InfoPelanggan | null>(null);
   const [memuat, mulai] = useTransition();
   const e = s.errors ?? {};
+  const proyekPelanggan = proyek.filter((p) => p.customer_id === cust);
   const ubah = (i: number, k: keyof Baris, v: string) => setItems((a) => a.map((b, j) => (j === i ? { ...b, [k]: v } : b)));
 
   useEffect(() => {
@@ -42,18 +44,28 @@ export function FormOrder({ pelanggan, produk, hariIni }: { pelanggan: Array<{ i
 
   return (
     <form action={aksi} noValidate className="space-y-4">
-      <input type="hidden" name="payload" value={JSON.stringify({ customer_id: cust, tgl, catatan, items })} />
+      <input type="hidden" name="payload" value={JSON.stringify({ customer_id: cust, site_id: site, tgl, catatan, items })} />
       {s.error && <Pesan nada="crit">{s.error}</Pesan>}
       <Kartu className="p-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Isian id="cust" label="Pelanggan" error={e.customer_id}>
             {(a) => (
-              <select {...a} value={cust} onChange={(ev) => { setCust(ev.target.value); setInfo(null); }} className={kelasIsian}>
+              <select {...a} value={cust} onChange={(ev) => { setCust(ev.target.value); setSite(""); setInfo(null); }} className={kelasIsian}>
                 <option value="">Pilih pelanggan</option>
                 {pelanggan.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}
               </select>
             )}
           </Isian>
+          {proyekPelanggan.length > 0 && (
+            <Isian id="site" label="Proyek / lokasi (opsional)" error={e.site_id}>
+              {(a) => (
+                <select {...a} value={site} onChange={(ev) => setSite(ev.target.value)} className={kelasIsian}>
+                  <option value="">Tanpa proyek</option>
+                  {proyekPelanggan.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}
+                </select>
+              )}
+            </Isian>
+          )}
           <InputTeks id="tgl" type="date" label="Tanggal order" value={tgl} onChange={(ev) => setTgl(ev.target.value)} error={e.tgl} />
           <div className="sm:col-span-2"><InputTeks id="catatan" label="Catatan" value={catatan} onChange={(ev) => setCatatan(ev.target.value)} error={e.catatan} /></div>
         </div>

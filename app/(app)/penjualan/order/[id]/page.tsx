@@ -15,7 +15,7 @@ export default async function DetailOrder({ params }: { params: Promise<{ id: st
   const admin = sesi.peran === "owner" || sesi.peran === "admin";
   const supabase = await createClient();
   const { data: o } = await supabase.from("sales_orders")
-    .select("*, customers(nama), sales_order_items(id, qty_dasar, pricing_unit, harga_satuan, estimasi_berat_gram, products(nama, sku, tracking))").eq("id", id).maybeSingle();
+    .select("*, customers(nama), customer_sites(nama), sales_order_items(id, qty_dasar, pricing_unit, harga_satuan, estimasi_berat_gram, products(nama, sku, tracking))").eq("id", id).maybeSingle();
   if (!o) notFound();
   const [{ data: sj }, { data: faktur }] = await Promise.all([
     supabase.from("delivery_notes").select("id, nomor, tgl, status").eq("order_id", id).order("created_at", { ascending: false }),
@@ -34,7 +34,7 @@ export default async function DetailOrder({ params }: { params: Promise<{ id: st
         <Link href="/penjualan" className="ml-auto min-h-11 content-center text-sm font-medium text-accent underline underline-offset-2">Semua penjualan</Link>
       </div>
       <Kartu className="grid gap-2 p-4 text-sm sm:grid-cols-3">
-        <p><span className="text-muted">Pelanggan</span><br /><span className="font-medium">{o.customers?.nama}</span></p>
+        <p><span className="text-muted">Pelanggan</span><br /><span className="font-medium">{o.customers?.nama}</span>{o.customer_sites?.nama && <span className="block text-sm text-muted">Proyek: {o.customer_sites.nama}</span>}</p>
         <p><span className="text-muted">Tanggal</span><br />{formatTanggal(o.tgl)}</p>
         <p><span className="text-muted">Perkiraan nilai</span><br /><span className="tabular-nums">{formatRupiah(total)}</span></p>
         {o.catatan && <p className="sm:col-span-3"><span className="text-muted">Catatan</span><br />{o.catatan}</p>}

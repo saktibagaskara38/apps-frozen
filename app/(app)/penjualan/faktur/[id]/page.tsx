@@ -16,7 +16,7 @@ export default async function DetailFaktur({ params }: { params: Promise<{ id: s
   const admin = sesi.peran === "owner" || sesi.peran === "admin";
   const supabase = await createClient();
   const [{ data: f }, { data: saldo }, { data: usaha }, { data: retur }] = await Promise.all([
-    supabase.from("invoices").select("*, customers(nama, wa_nomor), invoice_items(id, deskripsi, nomor_batch, qty_dasar, berat_gram, pricing_unit, harga_satuan, jumlah, created_at)").eq("id", id).maybeSingle(),
+    supabase.from("invoices").select("*, customers(nama, wa_nomor), customer_sites(nama), invoice_items(id, deskripsi, nomor_batch, qty_dasar, berat_gram, pricing_unit, harga_satuan, jumlah, created_at)").eq("id", id).maybeSingle(),
     supabase.from("v_invoice_balance").select("dibayar, kredit_retur, sisa, hari_terlambat").eq("invoice_id", id).maybeSingle(),
     supabase.from("settings").select("nama_usaha, info_pembayaran").maybeSingle(),
     supabase.from("sales_returns").select("id, credit_note_nomor, tgl, alasan, total, status").eq("invoice_id", id).order("created_at", { ascending: false }),
@@ -24,7 +24,7 @@ export default async function DetailFaktur({ params }: { params: Promise<{ id: s
   if (!f) notFound();
   const batal = f.status === "batal";
   const sisa = Number(saldo?.sisa ?? f.total);
-  const teksWa = `Halo ${f.customers?.nama}, berikut faktur ${f.nomor} tanggal ${formatTanggal(f.tgl)} dari ${usaha?.nama_usaha ?? ""}.\nTotal ${formatRupiah(Number(f.total))}, jatuh tempo ${formatTanggal(f.jatuh_tempo)}.${usaha?.info_pembayaran ? `\n${usaha.info_pembayaran}` : ""}\nTerima kasih.`;
+  const teksWa = `Halo ${f.customers?.nama}, berikut faktur ${f.nomor}${f.customer_sites?.nama ? ` (proyek ${f.customer_sites.nama})` : ""} tanggal ${formatTanggal(f.tgl)} dari ${usaha?.nama_usaha ?? ""}.\nTotal ${formatRupiah(Number(f.total))}, jatuh tempo ${formatTanggal(f.jatuh_tempo)}.${usaha?.info_pembayaran ? `\n${usaha.info_pembayaran}` : ""}\nTerima kasih.`;
   const items = [...f.invoice_items].sort((a, b) => a.created_at.localeCompare(b.created_at));
   return (
     <div className="space-y-6">
@@ -35,7 +35,7 @@ export default async function DetailFaktur({ params }: { params: Promise<{ id: s
       </div>
       {batal && f.batal_alasan && <Pesan nada="crit">Dibatalkan: {f.batal_alasan}</Pesan>}
       <Kartu className="grid gap-2 p-4 text-sm sm:grid-cols-4">
-        <p><span className="text-muted">Pelanggan</span><br /><span className="font-medium">{f.customers?.nama}</span></p>
+        <p><span className="text-muted">Pelanggan</span><br /><span className="font-medium">{f.customers?.nama}</span>{f.customer_sites?.nama && <span className="block text-sm text-muted">Proyek: {f.customer_sites.nama}</span>}</p>
         <p><span className="text-muted">Tanggal</span><br />{formatTanggal(f.tgl)}</p>
         <p><span className="text-muted">Jatuh tempo</span><br />{formatTanggal(f.jatuh_tempo)}</p>
         <p><span className="text-muted">Sisa tagihan</span><br /><span className="font-semibold tabular-nums">{formatRupiah(batal ? 0 : sisa)}</span></p>

@@ -56,6 +56,12 @@ export const skemaPelanggan = z.object({
 });
 export type InputPelanggan = z.infer<typeof skemaPelanggan>;
 
+export const skemaProyek = z.object({
+  nama: z.string().trim().min(2, "Nama proyek minimal 2 karakter").max(80, "Nama proyek maksimal 80 karakter"),
+  alamat: teksOpsi(300, "Alamat"),
+});
+export type InputProyek = z.infer<typeof skemaProyek>;
+
 export const skemaPemasok = z.object({
   nama: z.string().trim().min(2, "Nama minimal 2 karakter").max(120, "Nama maksimal 120 karakter"),
   kontak: teksOpsi(80, "Kontak"), telp: teksOpsi(30, "Telepon"), alamat: teksOpsi(300, "Alamat"), aktif: bool,

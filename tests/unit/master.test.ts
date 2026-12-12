@@ -102,3 +102,12 @@ describe("tanggal lokal usaha", () => {
     expect(hariIniDi("UTC", t)).toBe("2026-12-07");
   });
 });
+
+describe("validasi proyek pelanggan", () => {
+  it("nama wajib 2–80 karakter, alamat opsional", async () => {
+    const { skemaProyek } = await import("@/lib/validasi/master");
+    expect(skemaProyek.safeParse({ nama: "A", alamat: "" }).success).toBe(false);
+    const r = skemaProyek.safeParse({ nama: " BBE ", alamat: "" });
+    expect(r.success && r.data).toEqual({ nama: "BBE", alamat: null });
+  });
+});

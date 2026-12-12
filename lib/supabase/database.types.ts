@@ -277,6 +277,48 @@ export type Database = {
           },
         ]
       }
+      customer_sites: {
+        Row: {
+          aktif: boolean
+          alamat: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          nama: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aktif?: boolean
+          alamat?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          nama: string
+          updated_at?: string
+        }
+        Update: {
+          aktif?: boolean
+          alamat?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          nama?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_sites_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           aktif: boolean
@@ -351,6 +393,7 @@ export type Database = {
           id: string
           nomor: string
           order_id: string
+          site_id: string | null
           status: Database["public"]["Enums"]["doc_status"]
           tgl: string
           updated_at: string
@@ -366,6 +409,7 @@ export type Database = {
           id?: string
           nomor: string
           order_id: string
+          site_id?: string | null
           status?: Database["public"]["Enums"]["doc_status"]
           tgl: string
           updated_at?: string
@@ -380,6 +424,7 @@ export type Database = {
           id?: string
           nomor?: string
           order_id?: string
+          site_id?: string | null
           status?: Database["public"]["Enums"]["doc_status"]
           tgl?: string
           updated_at?: string
@@ -398,6 +443,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "sales_orders"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_notes_site_fkey"
+            columns: ["site_id", "customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_sites"
+            referencedColumns: ["id", "customer_id"]
           },
         ]
       }
@@ -798,6 +850,7 @@ export type Database = {
           order_id: string | null
           ppn: number
           sales_user_id: string | null
+          site_id: string | null
           status: Database["public"]["Enums"]["invoice_status"]
           subtotal: number
           tgl: string
@@ -822,6 +875,7 @@ export type Database = {
           order_id?: string | null
           ppn?: number
           sales_user_id?: string | null
+          site_id?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           subtotal: number
           tgl: string
@@ -845,6 +899,7 @@ export type Database = {
           order_id?: string | null
           ppn?: number
           sales_user_id?: string | null
+          site_id?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           subtotal?: number
           tgl?: string
@@ -872,6 +927,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "sales_orders"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_site_fkey"
+            columns: ["site_id", "customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_sites"
+            referencedColumns: ["id", "customer_id"]
           },
         ]
       }
@@ -1707,6 +1769,7 @@ export type Database = {
           id: string
           nomor: string | null
           sales_user_id: string | null
+          site_id: string | null
           status: Database["public"]["Enums"]["order_status"]
           tgl: string
           updated_at: string
@@ -1725,6 +1788,7 @@ export type Database = {
           id?: string
           nomor?: string | null
           sales_user_id?: string | null
+          site_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           tgl?: string
           updated_at?: string
@@ -1742,6 +1806,7 @@ export type Database = {
           id?: string
           nomor?: string | null
           sales_user_id?: string | null
+          site_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           tgl?: string
           updated_at?: string
@@ -1753,6 +1818,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_orders_site_fkey"
+            columns: ["site_id", "customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_sites"
+            referencedColumns: ["id", "customer_id"]
           },
         ]
       }
@@ -2198,6 +2270,7 @@ export type Database = {
           nomor: string | null
           sales_user_id: string | null
           sisa: number | null
+          site_id: string | null
           status: Database["public"]["Enums"]["invoice_status"] | null
           tgl: string | null
           total: number | null
@@ -2210,6 +2283,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "customers"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_site_fkey"
+            columns: ["site_id", "customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_sites"
+            referencedColumns: ["id", "customer_id"]
           },
         ]
       }
