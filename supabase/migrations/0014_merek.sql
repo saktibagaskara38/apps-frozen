@@ -1,4 +1,4 @@
--- 0011: merek produk. Satu produk boleh punya beberapa merek (banyak-ke-banyak); aplikasi mewajibkan minimal satu.
+-- 0014: merek produk. Satu produk boleh punya beberapa merek (banyak-ke-banyak); aplikasi mewajibkan minimal satu.
 create table brands (
   id uuid primary key default gen_random_uuid(), nama text not null unique, aktif boolean not null default true,
   created_at timestamptz not null default now(), updated_at timestamptz not null default now(), created_by uuid);
