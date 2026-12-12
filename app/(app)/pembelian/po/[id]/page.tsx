@@ -18,7 +18,7 @@ export default async function DetailPO({ params }: { params: Promise<{ id: strin
   const admin = sesi.peran === "owner" || sesi.peran === "admin";
   const lihatHarga = admin || sesi.peran === "keuangan";
   const supabase = await createClient();
-  const { data: po } = await supabase.from("purchase_orders").select("*, suppliers(nama, telp), purchase_order_items(id, qty_pesan_dasar, product_id, products(nama, sku, tracking))").eq("id", id).maybeSingle();
+  const { data: po } = await supabase.from("purchase_orders").select("*, suppliers(nama, telp), purchase_order_items(id, qty_pesan_dasar, product_id, brands(nama), products(nama, sku, tracking))").eq("id", id).maybeSingle();
   if (!po) notFound();
   const itemIds = po.purchase_order_items.map((i) => i.id);
   const [{ data: biaya }, { data: diterima }, { data: penerimaan }, { data: usaha }] = await Promise.all([
@@ -35,7 +35,7 @@ export default async function DetailPO({ params }: { params: Promise<{ id: strin
   const bisaKirim = Boolean(po.nomor) && po.status !== "draft" && po.status !== "batal" && ["owner", "admin", "keuangan"].includes(sesi.peran);
   const teksPO = bisaKirim ? teksPesananPO({
     usaha: usaha?.nama_usaha ?? "kami", nomor: po.nomor ?? "", pemasok: po.suppliers?.nama ?? "", tgl: po.tgl, tiba: po.tgl_perkiraan_tiba, catatan: po.catatan,
-    baris: po.purchase_order_items.map((i) => ({ nama: i.products?.nama ?? "", sku: i.products?.sku ?? "", qty: i.qty_pesan_dasar, satuan: i.products?.tracking === "catch_weight" ? "karton" : "pack" })),
+    baris: po.purchase_order_items.map((i) => ({ nama: `${i.products?.nama ?? ""}${i.brands?.nama ? ` (${i.brands.nama})` : ""}`, sku: i.products?.sku ?? "", qty: i.qty_pesan_dasar, satuan: i.products?.tracking === "catch_weight" ? "karton" : "pack" })),
     formatTanggal, formatRupiah,
   }) : "";
   return (
@@ -59,7 +59,7 @@ export default async function DetailPO({ params }: { params: Promise<{ id: strin
             return (
               <li key={i.id} className="space-y-2 p-4">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span className="min-w-0 flex-1 basis-48"><span className="block font-medium">{i.products?.nama}</span><span className="text-xs text-muted">{i.products?.sku}</span></span>
+                  <span className="min-w-0 flex-1 basis-48"><span className="block font-medium">{i.products?.nama}</span><span className="text-xs text-muted">{i.products?.sku} · Merek {i.brands?.nama}</span></span>
                   <span className="text-sm tabular-nums">Pesan {i.qty_pesan_dasar} {kw ? "karton" : "pack"} · diterima {t}</span>
                   {lihatHarga && !admin && harga.get(i.id) != null && <span className="text-sm tabular-nums">{formatRupiah(harga.get(i.id)!)} / {sat}</span>}
                 </div>

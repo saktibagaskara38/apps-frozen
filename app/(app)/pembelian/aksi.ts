@@ -22,24 +22,27 @@ async function hariIniUsaha(): Promise<string> {
   return hariIniDi(data?.timezone);
 }
 
-type DataPO = { supplier_id: string; tgl: string; tgl_perkiraan_tiba: string | null; catatan?: string | null; items: Array<{ product_id: string; qty: number; harga: number | null }> };
+type DataPO = { supplier_id: string; tgl: string; tgl_perkiraan_tiba: string | null; catatan?: string | null; items: Array<{ product_id: string; brand_id: string; qty: number; harga: number | null }> };
 
 /** Simpan PO draft beserta item dan harga beli (harga hanya bisa diisi owner/admin, sesuai RLS). Mengembalikan id PO. */
 async function simpanPO(data: DataPO): Promise<{ id: string } | { error: string }> {
   const supabase = await createClient();
+  const { data: pasangan } = await supabase.from("product_brands").select("product_id, brand_id").in("product_id", data.items.map((i) => i.product_id));
+  const sah = new Set((pasangan ?? []).map((x) => `${x.product_id}:${x.brand_id}`));
+  if (data.items.some((i) => !sah.has(`${i.product_id}:${i.brand_id}`))) return { error: "Ada merek yang tidak sesuai dengan produknya. Muat ulang halaman lalu coba lagi." };
   const { data: po, error } = await supabase.from("purchase_orders")
     .insert({ supplier_id: data.supplier_id, tgl: data.tgl, tgl_perkiraan_tiba: data.tgl_perkiraan_tiba, catatan: data.catatan ?? null })
     .select("id").single();
   if (error || !po) return { error: "Gagal membuat PO. Coba lagi." };
   const { data: items, error: e2 } = await supabase.from("purchase_order_items")
-    .insert(data.items.map((i) => ({ po_id: po.id, product_id: i.product_id, qty_pesan_dasar: i.qty }))).select("id, product_id");
+    .insert(data.items.map((i) => ({ po_id: po.id, product_id: i.product_id, brand_id: i.brand_id, qty_pesan_dasar: i.qty }))).select("id, product_id, brand_id");
   if (e2 || !items) {
     await supabase.from("purchase_orders").update({ status: "batal" }).eq("id", po.id);
     return { error: "Gagal menyimpan item PO. PO dibatalkan, coba lagi." };
   }
   for (const it of data.items) {
     if (it.harga == null) continue;
-    const baris = items.find((x) => x.product_id === it.product_id);
+    const baris = items.find((x) => x.product_id === it.product_id && x.brand_id === it.brand_id);
     if (baris) await supabase.rpc("set_cost", { p_ref_type: "po_item", p_ref_id: baris.id, p_harga: it.harga });
   }
   revalidatePath("/pembelian");
@@ -65,7 +68,7 @@ export async function buatPODariSaran(_prev: Status, form: FormData): Promise<St
   const supplier = z.string().uuid().safeParse(form.get("supplier_id"));
   if (!supplier.success) return { error: "Pilih pemasok dulu." };
   const items = skemaPO.shape.items.safeParse(bawah?.items);
-  if (!items.success) return { error: items.error.issues[0]?.message ?? "Data tidak valid." };
+  if (!items.success) return { error: items.error.issues[0]?.message === "Pilih merek" ? "Ada produk yang belum punya merek aktif. Lengkapi merek produknya dulu." : (items.error.issues[0]?.message ?? "Data tidak valid.") };
   const p = { data: { supplier_id: supplier.data, items: items.data } };
   const hari = await hariIniUsaha();
   const r = await simpanPO({ supplier_id: p.data.supplier_id, tgl: hari, tgl_perkiraan_tiba: null, catatan: "Restok otomatis dari saran stok minimum", items: p.data.items });
@@ -80,14 +83,14 @@ export async function salinPO(_prev: Status, form: FormData): Promise<Status> {
   const id = z.string().uuid().safeParse(form.get("id"));
   if (!id.success) return { error: "Data tidak valid." };
   const supabase = await createClient();
-  const { data: po } = await supabase.from("purchase_orders").select("supplier_id, catatan, purchase_order_items(id, product_id, qty_pesan_dasar, products(aktif))").eq("id", id.data).maybeSingle();
+  const { data: po } = await supabase.from("purchase_orders").select("supplier_id, catatan, purchase_order_items(id, product_id, brand_id, qty_pesan_dasar, products(aktif), brands(aktif))").eq("id", id.data).maybeSingle();
   if (!po) return { error: "PO tidak ditemukan." };
-  const aktif = po.purchase_order_items.filter((i) => i.products?.aktif !== false);
-  if (!aktif.length) return { error: "Semua produk di PO ini sudah tidak aktif." };
+  const aktif = po.purchase_order_items.filter((i) => i.products?.aktif !== false && i.brands?.aktif !== false);
+  if (!aktif.length) return { error: "Semua produk atau merek di PO ini sudah tidak aktif." };
   const { data: harga } = await supabase.from("line_costs").select("ref_id, harga_per_unit").eq("ref_type", "po_item").in("ref_id", aktif.map((i) => i.id));
   const peta = new Map((harga ?? []).map((h) => [h.ref_id, h.harga_per_unit]));
   const hari = await hariIniUsaha();
-  const r = await simpanPO({ supplier_id: po.supplier_id, tgl: hari, tgl_perkiraan_tiba: null, catatan: po.catatan, items: aktif.map((i) => ({ product_id: i.product_id, qty: i.qty_pesan_dasar, harga: peta.get(i.id) ?? null })) });
+  const r = await simpanPO({ supplier_id: po.supplier_id, tgl: hari, tgl_perkiraan_tiba: null, catatan: po.catatan, items: aktif.map((i) => ({ product_id: i.product_id, brand_id: i.brand_id, qty: i.qty_pesan_dasar, harga: peta.get(i.id) ?? null })) });
   if ("error" in r) return { error: r.error };
   redirect(`/pembelian/po/${r.id}`);
 }
@@ -140,11 +143,14 @@ export async function buatPenerimaan(_prev: Status, form: FormData): Promise<Sta
   const supabase = await createClient();
   const { data: produk } = await supabase.from("products").select("id, tracking, nama").in("id", p.data.items.map((i) => i.product_id));
   const peta = new Map((produk ?? []).map((x) => [x.id, x]));
+  const { data: pasangan } = await supabase.from("product_brands").select("product_id, brand_id").in("product_id", p.data.items.map((i) => i.product_id));
+  const sah = new Set((pasangan ?? []).map((x) => `${x.product_id}:${x.brand_id}`));
 
   const errors: Record<string, string> = {};
   const baris = p.data.items.map((it, i) => {
     const pr = peta.get(it.product_id);
     if (!pr) { errors[`items.${i}.product_id`] = "Produk tidak ditemukan"; return null; }
+    if (!sah.has(`${it.product_id}:${it.brand_id}`)) { errors[`items.${i}.brand_id`] = "Merek tidak sesuai dengan produk ini"; return null; }
     const b = periksaBeratItem(pr.tracking, it);
     if (b.galat) errors[`items.${i}.berat_text`] = b.galat;
     return { it, gram: b.gram };
@@ -158,7 +164,7 @@ export async function buatPenerimaan(_prev: Status, form: FormData): Promise<Sta
 
   const { data: tersimpan, error: e2 } = await supabase.from("goods_receipt_items").insert(
     baris.map((b) => ({
-      receipt_id: gr.id, po_item_id: b!.it.po_item_id ?? null, product_id: b!.it.product_id, nomor_batch: b!.it.nomor_batch,
+      receipt_id: gr.id, po_item_id: b!.it.po_item_id ?? null, product_id: b!.it.product_id, brand_id: b!.it.brand_id, nomor_batch: b!.it.nomor_batch,
       tgl_produksi: b!.it.tgl_produksi, tgl_kedaluwarsa: b!.it.tgl_kedaluwarsa, suhu_terima_c: b!.it.suhu_terima_c,
       kondisi_kemasan: b!.it.kondisi_kemasan, location_id: b!.it.location_id, qty_diterima_dasar: b!.it.qty_diterima_dasar,
       qty_ditolak_dasar: b!.it.qty_ditolak_dasar, berat_karton_gram: b!.gram, catatan: b!.it.catatan ?? null,

@@ -17,11 +17,12 @@ export default async function RincianStok({ params }: { params: Promise<{ id: st
   const supabase = await createClient();
   const { data: p } = await supabase.from("products").select("id, nama, sku, tracking, min_stock").eq("id", id).maybeSingle();
   if (!p) notFound();
-  const [{ data: saldo }, { data: lokasi }, { data: karton }, { data: mutasi }] = await Promise.all([
+  const [{ data: saldo }, { data: lokasi }, { data: karton }, { data: mutasi }, { data: perMerek }] = await Promise.all([
     supabase.from("v_stock_balance").select("*").eq("product_id", id).order("tgl_kedaluwarsa"),
     supabase.from("locations").select("id, kode, nama").eq("aktif", true).order("kode"),
     supabase.from("batch_cartons").select("id, batch_id, location_id, berat_gram, batches!inner(product_id)").eq("batches.product_id", id).eq("status", "tersedia").order("berat_gram"),
     supabase.from("stock_movements").select("id, jenis, qty_dasar, berat_gram, catatan, created_at, batch_id, batches!inner(nomor_batch, product_id), locations(kode)").eq("batches.product_id", id).order("created_at", { ascending: false }).limit(40),
+    supabase.from("v_stock_brand").select("brand_id, merek, saldo_dasar, saldo_berat_gram, saldo_dapat_dijual, berat_dapat_dijual_gram").eq("product_id", id).order("merek"),
   ]);
   const kw = p.tracking === "catch_weight";
   const total = (saldo ?? []).reduce((a, r) => a + (r.saldo_dasar ?? 0), 0);
@@ -33,6 +34,22 @@ export default async function RincianStok({ params }: { params: Promise<{ id: st
         <div><h1 className="text-2xl font-semibold">{p.nama}</h1><p className="text-sm text-muted">{p.sku} · total {teksStok(p.tracking, total, totalBerat)}{p.min_stock > 0 && ` · minimum ${p.min_stock}`}</p></div>
         <Link href="/stok" className="min-h-11 content-center text-sm font-medium text-accent underline underline-offset-2">Semua stok</Link>
       </div>
+      {!!perMerek?.length && (
+        <section className="space-y-2" aria-labelledby="per-merek">
+          <h2 id="per-merek" className="text-lg font-semibold">Per merek</h2>
+          <Kartu>
+            <ul className="divide-y divide-line">
+              {perMerek.map((m) => (
+                <li key={m.brand_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
+                  <span className="min-w-0 flex-1 basis-40 font-medium">{m.merek}</span>
+                  <span className="text-sm tabular-nums">{teksStok(p.tracking, Number(m.saldo_dasar ?? 0), Number(m.saldo_berat_gram ?? 0))}</span>
+                  <span className="text-xs text-muted">dapat dijual {teksStok(p.tracking, Number(m.saldo_dapat_dijual ?? 0), Number(m.berat_dapat_dijual_gram ?? 0))}</span>
+                </li>
+              ))}
+            </ul>
+          </Kartu>
+        </section>
+      )}
       <section className="space-y-2" aria-labelledby="per-batch">
         <h2 id="per-batch" className="text-lg font-semibold">Per batch dan lokasi</h2>
         {!saldo?.length ? <p className="text-sm text-muted">Tidak ada stok untuk produk ini.</p> : (
@@ -45,7 +62,7 @@ export default async function RincianStok({ params }: { params: Promise<{ id: st
                 return (
                   <li key={`${r.batch_id}-${r.location_id}`} className="p-4">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className="min-w-0 flex-1 basis-40"><span className="block font-medium">Batch {r.nomor_batch}</span><span className="text-xs text-muted">Exp {formatTanggal(r.tgl_kedaluwarsa ?? "")} · sisa {r.sisa_hari} hari · {labelLokasi.get(r.location_id ?? "") ?? r.lokasi}</span></span>
+                      <span className="min-w-0 flex-1 basis-40"><span className="block font-medium">Batch {r.nomor_batch} · {r.merek}</span><span className="text-xs text-muted">Exp {formatTanggal(r.tgl_kedaluwarsa ?? "")} · sisa {r.sisa_hari} hari · {labelLokasi.get(r.location_id ?? "") ?? r.lokasi}</span></span>
                       <span className="text-sm tabular-nums">{teksStok(p.tracking, r.saldo_dasar ?? 0, r.saldo_berat_gram ?? 0)}</span>
                       {lv && <Lencana nada={lv.nada}>{lv.label}</Lencana>}
                       {!r.dapat_dijual && <Lencana nada="warn">Tidak bisa dijual</Lencana>}

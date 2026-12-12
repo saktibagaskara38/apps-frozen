@@ -8,6 +8,7 @@ const teksOpsi = (maks: number) => z.string().trim().max(maks, `Maksimal ${maks}
 
 export const skemaItemOrder = z.object({
   product_id: uuid("Pilih produk"),
+  brand_id: uuid("Pilih merek"),
   qty: angkaBulat("Jumlah", 1),
   berat_kg_text: z.string().max(20).default(""),
 });
@@ -20,8 +21,9 @@ export const skemaOrder = z.object({
 }).superRefine((v, ctx) => {
   const lihat = new Set<string>();
   v.items.forEach((it, i) => {
-    if (lihat.has(it.product_id)) ctx.addIssue({ code: "custom", path: ["items", i, "product_id"], message: "Produk ini sudah ada di daftar" });
-    lihat.add(it.product_id);
+    const kunci = `${it.product_id}:${it.brand_id}`;
+    if (lihat.has(kunci)) ctx.addIssue({ code: "custom", path: ["items", i, "brand_id"], message: "Produk dan merek ini sudah ada di daftar" });
+    lihat.add(kunci);
   });
 });
 export type InputOrder = z.infer<typeof skemaOrder>;

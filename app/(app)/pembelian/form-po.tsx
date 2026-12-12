@@ -8,8 +8,8 @@ import { Tombol } from "@/components/ui/tombol";
 import type { Status } from "@/lib/aksi/util";
 import { buatPO } from "./aksi";
 
-type Produk = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight" };
-type Baris = { product_id: string; qty: string; harga: string };
+type Produk = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight"; merek: Array<{ id: string; nama: string }> };
+type Baris = { product_id: string; brand_id: string; qty: string; harga: string };
 
 export function FormPO({ pemasok, produk, hariIni }: { pemasok: Array<{ id: string; nama: string }>; produk: Produk[]; hariIni: string }) {
   const [s, aksi] = useActionState<Status, FormData>(buatPO, {});
@@ -17,9 +17,14 @@ export function FormPO({ pemasok, produk, hariIni }: { pemasok: Array<{ id: stri
   const [tgl, setTgl] = useState(hariIni);
   const [tiba, setTiba] = useState("");
   const [catatan, setCatatan] = useState("");
-  const [items, setItems] = useState<Baris[]>([{ product_id: "", qty: "", harga: "" }]);
+  const [items, setItems] = useState<Baris[]>([{ product_id: "", brand_id: "", qty: "", harga: "" }]);
   const e = s.errors ?? {};
-  const ubah = (i: number, k: keyof Baris, v: string) => setItems((a) => a.map((b, j) => (j === i ? { ...b, [k]: v } : b)));
+  const ubah = (i: number, k: keyof Baris, v: string) => setItems((a) => a.map((b, j) => {
+    if (j !== i) return b;
+    if (k !== "product_id") return { ...b, [k]: v };
+    const m = produk.find((p) => p.id === v)?.merek ?? [];
+    return { ...b, product_id: v, brand_id: m.length === 1 ? m[0]!.id : "" };
+  }));
   return (
     <form action={aksi} noValidate className="space-y-4">
       <input type="hidden" name="payload" value={JSON.stringify({ supplier_id: supplier, tgl, tgl_perkiraan_tiba: tiba, catatan, items })} />
@@ -47,12 +52,20 @@ export function FormPO({ pemasok, produk, hariIni }: { pemasok: Array<{ id: stri
           {items.map((b, i) => {
             const pr = produk.find((p) => p.id === b.product_id);
             return (
-              <li key={i} className="grid gap-3 rounded-md border border-line p-3 sm:grid-cols-[1fr_8rem_10rem_auto] sm:items-end">
+              <li key={i} className="grid gap-3 rounded-md border border-line p-3 sm:grid-cols-[1fr_11rem_8rem_10rem_auto] sm:items-end">
                 <Isian id={`p-${i}`} label="Produk" error={e[`items.${i}.product_id`]}>
                   {(a) => (
                     <select {...a} value={b.product_id} onChange={(ev) => ubah(i, "product_id", ev.target.value)} className={kelasIsian}>
                       <option value="">Pilih produk</option>
                       {produk.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}
+                    </select>
+                  )}
+                </Isian>
+                <Isian id={`m-${i}`} label="Merek" error={e[`items.${i}.brand_id`]}>
+                  {(a) => (
+                    <select {...a} value={b.brand_id} disabled={!pr} onChange={(ev) => ubah(i, "brand_id", ev.target.value)} className={kelasIsian}>
+                      <option value="">{pr ? "Pilih merek" : "Pilih produk dulu"}</option>
+                      {(pr?.merek ?? []).map((m) => <option key={m.id} value={m.id}>{m.nama}</option>)}
                     </select>
                   )}
                 </Isian>
@@ -63,7 +76,7 @@ export function FormPO({ pemasok, produk, hariIni }: { pemasok: Array<{ id: stri
             );
           })}
         </ul>
-        <Tombol type="button" varian="sekunder" className="mt-3" onClick={() => setItems((a) => [...a, { product_id: "", qty: "", harga: "" }])}><Plus size={16} aria-hidden /> Tambah barang</Tombol>
+        <Tombol type="button" varian="sekunder" className="mt-3" onClick={() => setItems((a) => [...a, { product_id: "", brand_id: "", qty: "", harga: "" }])}><Plus size={16} aria-hidden /> Tambah barang</Tombol>
       </Kartu>
       <Tombol type="submit" menyimpan>Simpan PO</Tombol>
     </form>

@@ -3,6 +3,22 @@ import { createClient } from "@/lib/supabase/server";
 
 /** Ambil data dan susun saran restok per pemasok. Harga beli hanya terisi bila peran boleh melihatnya (RLS). */
 export async function ambilSaranRestok(): Promise<{ saran: SaranPemasok[]; satuan: Record<string, string>; pemasok: Array<{ id: string; nama: string }> }> {
+  const hasil = await ambilSaranTanpaMerek();
+  if (!hasil.saran.length) return hasil;
+  // Stok minimum per produk; merek yang disarankan = merek aktif dengan stok dapat dijual paling sedikit.
+  const supabase = await createClient();
+  const ids = hasil.saran.flatMap((g) => g.baris.map((b) => b.product_id));
+  const { data: m } = await supabase.from("v_stock_brand").select("product_id, brand_id, merek, saldo_dapat_dijual").eq("merek_aktif", true).in("product_id", ids);
+  const terpilih = new Map<string, { id: string; nama: string; saldo: number }>();
+  for (const r of m ?? []) {
+    if (!r.product_id || !r.brand_id) continue;
+    const saldo = Number(r.saldo_dapat_dijual ?? 0); const ada = terpilih.get(r.product_id);
+    if (!ada || saldo < ada.saldo || (saldo === ada.saldo && (r.merek ?? "") < ada.nama)) terpilih.set(r.product_id, { id: r.brand_id, nama: r.merek ?? "", saldo });
+  }
+  return { ...hasil, saran: hasil.saran.map((g) => ({ ...g, baris: g.baris.map((b) => { const x = terpilih.get(b.product_id); return x ? { ...b, brand_id: x.id, merek: x.nama } : b; }) })) };
+}
+
+async function ambilSaranTanpaMerek(): Promise<{ saran: SaranPemasok[]; satuan: Record<string, string>; pemasok: Array<{ id: string; nama: string }> }> {
   const supabase = await createClient();
   const { data: bawah } = await supabase.from("v_stock_product").select("product_id, produk, sku, tracking, min_stock, saldo_dapat_dijual").eq("aktif", true).eq("di_bawah_minimum", true);
   if (!bawah?.length) return { saran: [], satuan: {}, pemasok: [] };

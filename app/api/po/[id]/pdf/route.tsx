@@ -14,7 +14,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const sesi = await ambilSesi();
   if (!["owner", "admin", "keuangan"].includes(sesi.peran)) return new NextResponse("Tidak diizinkan", { status: 403 });
   const [{ data: po }, { data: usaha }] = await Promise.all([
-    supabase.from("purchase_orders").select("id, nomor, tgl, tgl_perkiraan_tiba, catatan, status, suppliers(nama, kontak, telp, alamat), purchase_order_items(id, qty_pesan_dasar, products(nama, sku, tracking))").eq("id", id).maybeSingle(),
+    supabase.from("purchase_orders").select("id, nomor, tgl, tgl_perkiraan_tiba, catatan, status, suppliers(nama, kontak, telp, alamat), purchase_order_items(id, qty_pesan_dasar, brands(nama), products(nama, sku, tracking))").eq("id", id).maybeSingle(),
     supabase.from("settings").select("nama_usaha, alamat, telp, npwp, is_pkp, info_pembayaran").maybeSingle(),
   ]);
   if (!po || !usaha) return new NextResponse("PO tidak ditemukan", { status: 404 });
@@ -28,7 +28,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       baris={po.purchase_order_items.map((i) => {
         const kw = i.products?.tracking === "catch_weight";
         // Harga CW per kg: perkiraan total tidak dihitung, jadi harga hanya ditampilkan untuk barang per pack.
-        return { sku: i.products?.sku ?? "", nama: i.products?.nama ?? "", qty: i.qty_pesan_dasar, satuan: kw ? "karton" : "pack", harga: kw ? null : (peta.get(i.id) ?? null) };
+        return { sku: i.products?.sku ?? "", nama: `${i.products?.nama ?? ""}${i.brands?.nama ? ` (${i.brands.nama})` : ""}`, qty: i.qty_pesan_dasar, satuan: kw ? "karton" : "pack", harga: kw ? null : (peta.get(i.id) ?? null) };
       })} />,
   );
   const nama = po.nomor.replace(/[^A-Za-z0-9._-]/g, "-");

@@ -8,7 +8,7 @@ import type { Status } from "@/lib/aksi/util";
 import { formatTanggal } from "@/lib/format";
 import { konfirmasiPicking } from "./aksi";
 
-export type BarisPick = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight"; qty: number };
+export type BarisPick = { id: string; nama: string; sku: string; merek: string; tracking: "fixed" | "catch_weight"; qty: number };
 export type UsulPick = { order_item_id: string; batch_id: string | null; nomor_batch: string | null; tgl_kedaluwarsa: string | null; location_id: string | null; carton_id: string | null; qty_dasar: number; berat_gram: number; kurang: number };
 type Pick = { order_item_id: string; batch_id: string; nomor_batch: string; tgl: string; location_id: string | null; carton_id: string | null; qty_dasar: number; berat_text: string; alasan_ganti_batch: string };
 
@@ -37,10 +37,10 @@ export function FormPicking({ orderId, baris, usul }: { orderId: string; baris: 
         return (
           <Kartu key={b.id} className="p-4">
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold">{b.nama}</h2><span className="text-xs text-muted">{b.sku}</span>
+              <h2 className="text-lg font-semibold">{b.nama}</h2><span className="text-xs text-muted">{b.sku} · Merek {b.merek}</span>
               <span className="ml-auto text-sm tabular-nums">{jumlah} / {b.qty} {b.tracking === "catch_weight" ? "karton" : "pack"}</span>
             </div>
-            {kk > 0 && <Pesan nada="warn">Stok tidak cukup: kurang {kk} {b.tracking === "catch_weight" ? "karton" : "pack"}. Konfirmasi hanya akan memuat yang tersedia, atau terima barang dulu.</Pesan>}
+            {kk > 0 && <Pesan nada="warn">Stok merek {b.merek} tidak cukup: kurang {kk} {b.tracking === "catch_weight" ? "karton" : "pack"}. Konfirmasi hanya akan memuat yang tersedia, atau terima barang dulu.</Pesan>}
             <ul className="mt-3 space-y-3">
               {milik.map(({ p, idx }) => (
                 <li key={idx} className="grid gap-3 rounded-md border border-line p-3 sm:grid-cols-[1fr_9rem_1fr_auto] sm:items-end">

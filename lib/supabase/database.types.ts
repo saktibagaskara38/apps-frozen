@@ -120,6 +120,7 @@ export type Database = {
       }
       batches: {
         Row: {
+          brand_id: string
           catatan_terima: string | null
           created_at: string
           created_by: string | null
@@ -136,6 +137,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          brand_id: string
           catatan_terima?: string | null
           created_at?: string
           created_by?: string | null
@@ -151,6 +153,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          brand_id?: string
           catatan_terima?: string | null
           created_at?: string
           created_by?: string | null
@@ -166,6 +169,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "batches_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "batches_product_id_fkey"
             columns: ["product_id"]
@@ -541,6 +551,7 @@ export type Database = {
       }
       goods_receipt_items: {
         Row: {
+          brand_id: string
           berat_karton_gram: number[] | null
           catatan: string | null
           created_at: string
@@ -561,6 +572,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          brand_id: string
           berat_karton_gram?: number[] | null
           catatan?: string | null
           created_at?: string
@@ -580,6 +592,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          brand_id?: string
           berat_karton_gram?: number[] | null
           catatan?: string | null
           created_at?: string
@@ -599,6 +612,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "goods_receipt_items_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "goods_receipt_items_location_id_fkey"
             columns: ["location_id"]
@@ -1591,6 +1611,7 @@ export type Database = {
       }
       purchase_order_items: {
         Row: {
+          brand_id: string
           created_at: string
           created_by: string | null
           id: string
@@ -1601,6 +1622,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          brand_id: string
           created_at?: string
           created_by?: string | null
           id?: string
@@ -1610,6 +1632,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          brand_id?: string
           created_at?: string
           created_by?: string | null
           id?: string
@@ -1619,6 +1642,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "purchase_order_items_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "purchase_order_items_po_id_fkey"
             columns: ["po_id"]
@@ -1692,6 +1722,7 @@ export type Database = {
       }
       sales_order_items: {
         Row: {
+          brand_id: string
           catatan: string | null
           created_at: string
           created_by: string | null
@@ -1706,6 +1737,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          brand_id: string
           catatan?: string | null
           created_at?: string
           created_by?: string | null
@@ -1719,6 +1751,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          brand_id?: string
           catatan?: string | null
           created_at?: string
           created_by?: string | null
@@ -1732,6 +1765,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "sales_order_items_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sales_order_items_order_id_fkey"
             columns: ["order_id"]
@@ -2349,6 +2389,8 @@ export type Database = {
       v_stock_balance: {
         Row: {
           batch_id: string | null
+          brand_id: string | null
+          merek: string | null
           batch_status: Database["public"]["Enums"]["batch_status"] | null
           dapat_dijual: boolean | null
           level_umur: string | null
@@ -2427,6 +2469,35 @@ export type Database = {
             columns: ["batch_id"]
             isOneToOne: false
             referencedRelation: "batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_stock_brand: {
+        Row: {
+          berat_dapat_dijual_gram: number | null
+          brand_id: string | null
+          merek: string | null
+          merek_aktif: boolean | null
+          product_id: string | null
+          saldo_berat_gram: number | null
+          saldo_dapat_dijual: number | null
+          saldo_dasar: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "product_brands_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_brands_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
             referencedColumns: ["id"]
           },
         ]

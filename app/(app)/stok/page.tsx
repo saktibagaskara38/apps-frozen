@@ -12,6 +12,14 @@ export default async function Stok({ searchParams }: { searchParams: Promise<{ q
   const t = q.replace(/[%,()]/g, " ").trim();
   if (t) kueri = kueri.or(`produk.ilike.%${t}%,sku.ilike.%${t}%`);
   const { data } = await kueri;
+  const { data: perMerek } = await supabase.from("v_stock_brand").select("product_id, merek, saldo_dasar, saldo_berat_gram").order("merek");
+  const merekProduk = new Map<string, Array<{ merek: string; dasar: number; berat: number }>>();
+  for (const m of perMerek ?? []) {
+    if (!m.product_id) continue;
+    const a = merekProduk.get(m.product_id) ?? [];
+    a.push({ merek: m.merek ?? "", dasar: Number(m.saldo_dasar ?? 0), berat: Number(m.saldo_berat_gram ?? 0) });
+    merekProduk.set(m.product_id, a);
+  }
   const baris = (data ?? []).filter((r) => {
     if (f === "minimum") return r.di_bawah_minimum;
     if (f === "umur") return (r.batch_kuning ?? 0) > 0 || (r.batch_merah ?? 0) > 0;
@@ -34,7 +42,10 @@ export default async function Stok({ searchParams }: { searchParams: Promise<{ q
           {baris.map((r) => (
             <li key={r.product_id}>
               <Link href={`/stok/${r.product_id}`} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 hover:bg-bg">
-                <span className="min-w-0 flex-1 basis-48"><span className="block break-words font-medium">{r.produk}</span><span className="text-xs text-muted">{r.sku}</span></span>
+                <span className="min-w-0 flex-1 basis-48"><span className="block break-words font-medium">{r.produk}</span><span className="text-xs text-muted">{r.sku}</span>
+                  {(merekProduk.get(r.product_id ?? "") ?? []).length > 0 && (
+                    <span className="mt-0.5 block text-xs text-muted">{(merekProduk.get(r.product_id ?? "") ?? []).map((m) => `${m.merek}: ${teksStok(r.tracking ?? "fixed", m.dasar, m.berat)}`).join(" · ")}</span>
+                  )}</span>
                 <span className="text-sm tabular-nums">{teksStok(r.tracking ?? "fixed", r.saldo_dasar ?? 0, r.saldo_berat_gram ?? 0)}</span>
                 {(r.batch_merah ?? 0) > 0 && <Lencana nada="crit">{r.batch_merah} batch hampir kedaluwarsa</Lencana>}
                 {(r.batch_kuning ?? 0) > 0 && <Lencana nada="warn">{r.batch_kuning} batch segera jual</Lencana>}

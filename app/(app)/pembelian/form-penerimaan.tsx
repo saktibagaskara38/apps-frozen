@@ -11,26 +11,27 @@ import { bacaBeratKg } from "@/lib/format/berat";
 import { kedaluwarsaOtomatis, nomorBatchOtomatis } from "@/lib/pembelian/restok";
 import { buatPenerimaan } from "./aksi";
 
-type Produk = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight" };
+type Produk = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight"; merek: Array<{ id: string; nama: string }> };
 type Lokasi = { id: string; label: string };
 type Baris = {
-  po_item_id: string; product_id: string; nomor_batch: string; tgl_produksi: string; tgl_kedaluwarsa: string; suhu_terima_c: string;
+  po_item_id: string; product_id: string; brand_id: string; nomor_batch: string; tgl_produksi: string; tgl_kedaluwarsa: string; suhu_terima_c: string;
   kondisi_kemasan: "baik" | "rusak"; location_id: string; qty_diterima_dasar: string; qty_ditolak_dasar: string; berat_text: string; harga: string; catatan: string;
 };
 export type BawaanProduk = { umur: number | null; lokasi: string | null; harga: number | null };
-export type DariPO = { po_id: string; supplier_id: string; items: Array<{ po_item_id: string; product_id: string; sisa: number; harga: number | null }> };
+export type DariPO = { po_id: string; supplier_id: string; items: Array<{ po_item_id: string; product_id: string; brand_id: string; sisa: number; harga: number | null }> };
 
 export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, hariIni, dariPO, bawaan = {} }: {
   pemasok: Array<{ id: string; nama: string }>; produk: Produk[]; lokasi: Lokasi[]; suhuMaks: number; bolehHarga: boolean; hariIni: string; dariPO?: DariPO; bawaan?: Record<string, BawaanProduk>;
 }) {
   const [s, aksi] = useActionState<Status, FormData>(buatPenerimaan, {});
-  const kosong = (): Baris => ({ po_item_id: "", product_id: "", nomor_batch: "", tgl_produksi: "", tgl_kedaluwarsa: "", suhu_terima_c: "", kondisi_kemasan: "baik", location_id: lokasi[0]?.id ?? "", qty_diterima_dasar: "", qty_ditolak_dasar: "0", berat_text: "", harga: "", catatan: "" });
+  const kosong = (): Baris => ({ po_item_id: "", product_id: "", brand_id: "", nomor_batch: "", tgl_produksi: "", tgl_kedaluwarsa: "", suhu_terima_c: "", kondisi_kemasan: "baik", location_id: lokasi[0]?.id ?? "", qty_diterima_dasar: "", qty_ditolak_dasar: "0", berat_text: "", harga: "", catatan: "" });
   /** Isi otomatis dari data produk: kedaluwarsa = tanggal terima + umur simpan, batch = SKU-YYMMDD, lokasi dan harga terakhir. */
   const isiOtomatis = (b: Baris, productId: string, tglTerima: string, suhu: string): Baris => {
     const pr = produk.find((p) => p.id === productId);
     const d = bawaan[productId];
     return {
       ...b, product_id: productId, suhu_terima_c: suhu,
+      brand_id: pr?.merek.some((m) => m.id === b.brand_id) ? b.brand_id : pr?.merek.length === 1 ? pr.merek[0]!.id : "",
       nomor_batch: pr ? nomorBatchOtomatis(pr.sku, tglTerima) : "",
       tgl_kedaluwarsa: kedaluwarsaOtomatis(tglTerima, d?.umur),
       location_id: d?.lokasi ?? b.location_id,
@@ -45,7 +46,7 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
   const [ongkos, setOngkos] = useState("");
   const [items, setItems] = useState<Baris[]>(() =>
     dariPO?.items.length
-      ? dariPO.items.map((i) => isiOtomatis({ ...kosong(), po_item_id: i.po_item_id, qty_diterima_dasar: String(i.sisa), harga: i.harga != null ? String(i.harga) : "" }, i.product_id, hariIni, ""))
+      ? dariPO.items.map((i) => isiOtomatis({ ...kosong(), po_item_id: i.po_item_id, brand_id: i.brand_id, qty_diterima_dasar: String(i.sisa), harga: i.harga != null ? String(i.harga) : "" }, i.product_id, hariIni, ""))
       : [kosong()]);
   const e = s.errors ?? {};
   // Baris dari PO yang lengkap ditampilkan ringkas; "Ubah" membuka semua isian. Berat variabel selalu terbuka (perlu timbang).
@@ -87,6 +88,7 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
         {items.map((b, i) => {
           const pr = produk.find((p) => p.id === b.product_id);
           const kw = pr?.tracking === "catch_weight";
+          const merekB = pr?.merek.find((m) => m.id === b.brand_id)?.nama ?? "";
           const dit = Number(b.qty_diterima_dasar) || 0;
           const tol = Number(b.qty_ditolak_dasar) || 0;
           const terima = Math.max(0, dit - tol);
@@ -103,7 +105,7 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
                 <Kartu className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
                   <CircleCheck size={18} aria-hidden className="shrink-0 text-ok" />
                   <span className="min-w-0 flex-1 basis-52">
-                    <span className="block font-medium">{pr?.nama}</span>
+                    <span className="block font-medium">{pr?.nama}{merekB && <span className="font-normal text-muted"> · {merekB}</span>}</span>
                     <span className="block text-xs text-muted">Batch {b.nomor_batch} · exp {formatTanggal(b.tgl_kedaluwarsa)} · {lok}</span>
                   </span>
                   <span className="text-sm font-semibold tabular-nums">{b.qty_diterima_dasar} pack</span>
@@ -125,6 +127,14 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
                       <select {...a} value={b.product_id} disabled={Boolean(b.po_item_id)} onChange={(ev) => ubah(i, "product_id", ev.target.value)} className={kelasIsian}>
                         <option value="">Pilih produk</option>
                         {produk.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}
+                      </select>
+                    )}
+                  </Isian>
+                  <Isian id={`m-${i}`} label="Merek" error={k("brand_id")}>
+                    {(a) => (
+                      <select {...a} value={b.brand_id} disabled={!pr || Boolean(b.po_item_id)} onChange={(ev) => ubah(i, "brand_id", ev.target.value)} className={kelasIsian}>
+                        <option value="">{pr ? "Pilih merek" : "Pilih produk dulu"}</option>
+                        {(pr?.merek ?? []).map((m) => <option key={m.id} value={m.id}>{m.nama}</option>)}
                       </select>
                     )}
                   </Isian>
