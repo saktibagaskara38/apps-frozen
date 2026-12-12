@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { InputTeks, Isian, kelasIsian } from "@/components/ui/isian";
 import { Kartu, Pesan } from "@/components/ui/kartu";
@@ -10,15 +11,17 @@ import { simpanProduk } from "./aksi";
 export type ProdukAwal = {
   id?: string; sku: string; nama: string; category_id: string | null; tracking: "fixed" | "catch_weight";
   pricing_unit: "pack" | "karton" | "kg"; isi_per_karton: number | null; shelf_life_days: number | null; min_stock: number;
-  izin_edar_bpom: string | null; halal_no: string | null; aktif: boolean;
+  izin_edar_bpom: string | null; halal_no: string | null; aktif: boolean; brand_ids: string[];
 };
 
-const KOSONG: ProdukAwal = { sku: "", nama: "", category_id: null, tracking: "fixed", pricing_unit: "pack", isi_per_karton: null, shelf_life_days: null, min_stock: 0, izin_edar_bpom: null, halal_no: null, aktif: true };
+const KOSONG: ProdukAwal = { sku: "", nama: "", category_id: null, tracking: "fixed", pricing_unit: "pack", isi_per_karton: null, shelf_life_days: null, min_stock: 0, izin_edar_bpom: null, halal_no: null, aktif: true, brand_ids: [] };
 
-export function FormProduk({ awal = KOSONG, kategori, bolehUbah }: { awal?: ProdukAwal; kategori: Array<{ id: string; nama: string }>; bolehUbah: boolean }) {
+export function FormProduk({ awal = KOSONG, kategori, merek, bolehUbah }: { awal?: ProdukAwal; kategori: Array<{ id: string; nama: string }>; merek: Array<{ id: string; nama: string }>; bolehUbah: boolean }) {
   const [s, aksi] = useActionState<Status, FormData>(simpanProduk, {});
   const [tracking, setTracking] = useState(awal.tracking);
   const [satuan, setSatuan] = useState(awal.pricing_unit);
+  const [pilihMerek, setPilihMerek] = useState<string[]>(awal.brand_ids);
+  const ubahMerek = (id: string, on: boolean) => setPilihMerek((a) => (on ? [...a, id] : a.filter((x) => x !== id)));
   const e = s.errors ?? {};
   const opsiSatuan = tracking === "catch_weight" ? ["kg", "karton"] : ["pack", "karton"];
   const satuanSah = opsiSatuan.includes(satuan) ? satuan : opsiSatuan[0]!;
@@ -39,6 +42,23 @@ export function FormProduk({ awal = KOSONG, kategori, bolehUbah }: { awal?: Prod
                 </select>
               )}
             </Isian>
+            <fieldset className="space-y-2 sm:col-span-2" aria-describedby="hint-merek" aria-invalid={e.brand_id ? true : undefined}>
+              <legend className="text-sm font-medium">Merek <span className="text-crit" aria-hidden>*</span></legend>
+              {merek.length === 0 ? (
+                <p className="text-sm text-muted">Belum ada merek aktif. <Link href="/produk/merek" className="font-medium text-accent underline underline-offset-2">Tambah merek dulu</Link>.</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {merek.map((m) => (
+                    <label key={m.id} className="flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm">
+                      <input type="checkbox" name="brand_id" value={m.id} checked={pilihMerek.includes(m.id)} onChange={(ev) => ubahMerek(m.id, ev.target.checked)} className="size-5" />
+                      {m.nama}
+                    </label>
+                  ))}
+                </div>
+              )}
+              <p id="hint-merek" className="text-xs text-muted">Wajib pilih minimal satu; satu produk boleh punya beberapa merek.</p>
+              {e.brand_id && <p role="alert" className="text-sm text-crit">{e.brand_id}</p>}
+            </fieldset>
             <Isian id="tracking" label="Jenis pelacakan" hint="Berat variabel: tiap karton ditimbang saat terima dan saat kirim." error={e.tracking}>
               {(a) => (
                 <select {...a} name="tracking" value={tracking} onChange={(ev) => setTracking(ev.target.value as ProdukAwal["tracking"])} className={kelasIsian}>

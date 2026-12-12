@@ -23,15 +23,24 @@ test.afterAll(async () => { await page.close(); });
 const simpan = async (nama: string | RegExp) => { await page.getByRole("button", { name: nama }).click(); await page.waitForLoadState("networkidle"); };
 
 test("tambah dua produk (berat tetap dan berat variabel)", async () => {
+  await page.goto("/produk/merek");
+  await page.getByLabel("Merek baru").fill("Merek Uji A"); await simpan("Tambah");
+  await page.getByLabel("Merek baru").fill("Merek Uji B"); await simpan("Tambah");
+  await page.goto("/produk/baru");
+  await page.getByLabel("SKU").fill("TNP-01"); await page.getByLabel("Nama produk").fill("Tanpa Merek Uji");
+  await simpan("Simpan produk");
+  await expect(page.getByText("Pilih minimal satu merek").first()).toBeVisible();
   await page.goto("/produk/baru");
   await page.getByLabel("SKU").fill("NGT-01"); await page.getByLabel("Nama produk").fill("Nugget Ayam Uji");
   await page.getByLabel("Umur simpan (hari)").fill("365"); await page.getByLabel("Stok minimum").fill("5");
+  await page.getByLabel("Merek Uji A").check(); await page.getByLabel("Merek Uji B").check();
   await simpan("Simpan produk");
   await expect(page.getByText("Nugget Ayam Uji").first()).toBeVisible();
   await page.goto("/produk/baru");
   await page.getByLabel("SKU").fill("DGG-01"); await page.getByLabel("Nama produk").fill("Daging Sapi Uji");
   await page.getByLabel("Jenis pelacakan").selectOption("catch_weight");
   await page.getByLabel("Satuan harga").selectOption("kg");
+  await page.getByLabel("Merek Uji A").check();
   await simpan("Simpan produk");
   await page.goto("/produk");
   await expect(page.getByText("Daging Sapi Uji").first()).toBeVisible();
@@ -153,5 +162,5 @@ test("catat biaya, laporan, beranda, templat pesan", async () => {
   await page.goto("/pengaturan/templat");
   await expect(page.locator("input[name=nama]").first()).toHaveValue("Pengingat jatuh tempo");
   await page.goto("/");
-  await expect(page.getByText("Omzet bulan ini")).toBeVisible();
+  await expect(page.getByText("Omzet bulan ini").first()).toBeVisible();
 });

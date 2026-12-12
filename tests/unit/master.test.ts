@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { bacaCsv, buatCsv, csvKeObjek } from "@/lib/csv/csv";
 import { normalisasiWa } from "@/lib/format/telepon";
-import { skemaPelanggan, skemaProduk } from "@/lib/validasi/master";
+import { bacaMerek, periksaProduk } from "@/lib/validasi/impor";
+import { skemaMerekProduk, skemaPelanggan, skemaProduk } from "@/lib/validasi/master";
 
 describe("normalisasi nomor WhatsApp", () => {
   it.each([
@@ -100,5 +101,21 @@ describe("tanggal lokal usaha", () => {
     const t = new Date("2026-12-07T20:00:00Z"); // 03:00 WIB tanggal 8
     expect(hariIniDi("Asia/Jakarta", t)).toBe("2026-12-08");
     expect(hariIniDi("UTC", t)).toBe("2026-12-07");
+  });
+});
+
+describe("merek produk", () => {
+  const id1 = "11111111-1111-4111-8111-111111111111", id2 = "22222222-2222-4222-8222-222222222222";
+  it("wajib minimal satu merek", () => expect(skemaMerekProduk.safeParse([]).success).toBe(false));
+  it("boleh lebih dari satu merek dan membuang duplikat", () => {
+    const r = skemaMerekProduk.parse([id1, id2, id1]);
+    expect(r).toEqual([id1, id2]);
+  });
+  it("menolak id merek tidak valid", () => expect(skemaMerekProduk.safeParse(["x"]).success).toBe(false));
+  it("impor CSV: merek dipisah titik koma, duplikat dibuang", () => expect(bacaMerek(" Fiesta ; belfoods|FIESTA ")).toEqual(["Fiesta", "belfoods"]));
+  it("impor CSV: baris tanpa merek ditolak", () => {
+    const dasar = { sku: "NG-01", nama: "Nugget", tracking: "tetap", satuan_harga: "pack" };
+    expect(periksaProduk({ ...dasar, merek: "" }, new Map()).error).toMatch(/Merek wajib/);
+    expect(periksaProduk({ ...dasar, merek: "A;B" }, new Map()).data?.merek).toEqual(["A", "B"]);
   });
 });

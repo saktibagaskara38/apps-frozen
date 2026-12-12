@@ -34,6 +34,9 @@ export const skemaProduk = z
   });
 export type InputProduk = z.infer<typeof skemaProduk>;
 
+/** Setiap produk wajib punya minimal satu merek; satu produk boleh punya beberapa. */
+export const skemaMerekProduk = z.array(z.string().uuid("Merek tidak valid")).transform((a) => [...new Set(a)]).pipe(z.array(z.string()).min(1, "Pilih minimal satu merek"));
+
 const waOpsi = z.string().trim().transform((v, ctx) => {
   if (v === "") return null;
   const n = normalisasiWa(v);
