@@ -15,6 +15,11 @@ describe("laporan", () => {
     const r = ringkasBulanan([{ tgl: "2026-12-03", omzet: 1_000_000, hpp: 700_000 }], [{ tgl: "2026-12-05", nilai: 50_000 }], [], [{ tgl: "2026-12-10", nilai: 2_000_000 }]);
     expect(r[0]).toMatchObject({ biaya: 50_000, laba_bersih: 250_000, prive: 2_000_000 });
   });
+  it("pendapatan sewa dan laba ekspedisi masuk laba bersih", () => {
+    const r = ringkasBulanan([{ tgl: "2026-12-03", omzet: 1_000_000, hpp: 700_000 }], [{ tgl: "2026-12-05", nilai: 50_000 }], [], [],
+      [{ tgl: "2026-12-06", pendapatan: 2_500_000, biaya: 0 }, { tgl: "2026-12-07", pendapatan: 3_000_000, biaya: 1_900_000 }]);
+    expect(r[0]).toMatchObject({ pendapatan_jasa: 5_500_000, biaya_jasa: 1_900_000, laba_bersih: 300_000 + 5_500_000 - 1_900_000 - 50_000 });
+  });
   it("PPh final 0,5% dibulatkan setengah naik", () => {
     expect(hitungPph(10_000_000, 5)).toBe(50_000);
     expect(hitungPph(1_001, 5)).toBe(5); // 5,005 -> 5

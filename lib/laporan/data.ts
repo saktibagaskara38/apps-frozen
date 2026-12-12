@@ -13,6 +13,7 @@ export const JENIS_LAPORAN = [
   { kode: "harga-diubah", nama: "Harga diubah", pakaiTanggal: true },
   { kode: "kendaraan", nama: "Biaya kendaraan", pakaiTanggal: true },
   { kode: "gaji-prive", nama: "Gaji dan prive", pakaiTanggal: true },
+  { kode: "jasa", nama: "Sewa dan ekspedisi", pakaiTanggal: true },
 ] as const;
 export type KodeLaporan = (typeof JENIS_LAPORAN)[number]["kode"];
 export const adalahLaporan = (k: string): k is KodeLaporan => JENIS_LAPORAN.some((j) => j.kode === k);
@@ -51,17 +52,19 @@ export async function ambilSemua<T>(buat: (dari: number, sampai: number) => Prom
 
 export type BarisLaba = { tgl: string; omzet: number; hpp: number };
 export type BarisUang = { tgl: string; nilai: number };
+export type BarisJasa = { tgl: string; pendapatan: number; biaya: number };
 
 /** Ringkasan per bulan (YYYY-MM): penjualan bersih, HPP, laba kotor, biaya, kerugian, laba bersih. */
-export function ringkasBulanan(laba: BarisLaba[], biaya: BarisUang[], rugi: BarisUang[], prive: BarisUang[] = []): Array<Record<string, string | number>> {
-  const peta = new Map<string, { penjualan: number; hpp: number; biaya: number; rugi: number; prive: number }>();
-  const ambil = (tgl: string) => { const k = tgl.slice(0, 7); let v = peta.get(k); if (!v) { v = { penjualan: 0, hpp: 0, biaya: 0, rugi: 0, prive: 0 }; peta.set(k, v); } return v; };
+export function ringkasBulanan(laba: BarisLaba[], biaya: BarisUang[], rugi: BarisUang[], prive: BarisUang[] = [], jasa: BarisJasa[] = []): Array<Record<string, string | number>> {
+  const peta = new Map<string, { penjualan: number; hpp: number; biaya: number; rugi: number; prive: number; pjasa: number; bjasa: number }>();
+  const ambil = (tgl: string) => { const k = tgl.slice(0, 7); let v = peta.get(k); if (!v) { v = { penjualan: 0, hpp: 0, biaya: 0, rugi: 0, prive: 0, pjasa: 0, bjasa: 0 }; peta.set(k, v); } return v; };
   for (const r of laba) { const v = ambil(r.tgl); v.penjualan += r.omzet; v.hpp += r.hpp; }
   for (const r of biaya) ambil(r.tgl).biaya += r.nilai;
   for (const r of rugi) ambil(r.tgl).rugi += r.nilai;
   for (const r of prive) ambil(r.tgl).prive += r.nilai;
+  for (const r of jasa) { const v = ambil(r.tgl); v.pjasa += r.pendapatan; v.bjasa += r.biaya; }
   return [...peta.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([bulan, v]) => ({
-    bulan, penjualan: v.penjualan, hpp: v.hpp, laba_kotor: v.penjualan - v.hpp, biaya: v.biaya, kerugian: v.rugi, laba_bersih: v.penjualan - v.hpp - v.biaya - v.rugi, prive: v.prive,
+    bulan, penjualan: v.penjualan, hpp: v.hpp, laba_kotor: v.penjualan - v.hpp, biaya: v.biaya, kerugian: v.rugi, pendapatan_jasa: v.pjasa, biaya_jasa: v.bjasa, laba_bersih: v.penjualan - v.hpp + v.pjasa - v.bjasa - v.biaya - v.rugi, prive: v.prive,
   }));
 }
 
@@ -75,23 +78,24 @@ const jumlahkan = (baris: Array<Record<string, string | number | null>>, kunci: 
 
 export async function bangunLaporan(sb: SupabaseClient, kode: KodeLaporan, dari: string, sampai: string): Promise<Tabel> {
   if (kode === "laba-rugi" || kode === "pph") {
-    const [laba, biaya, rugi, { data: usaha }] = await Promise.all([
+    const [laba, biaya, rugi, jasa, { data: usaha }] = await Promise.all([
       ambilSemua<{ tgl: string; omzet: number; hpp: number }>((a, b) => sb.from("v_sales_profit").select("tgl, omzet, hpp").gte("tgl", dari).lte("tgl", sampai).order("tgl").range(a, b)),
       ambilSemua<{ tgl: string; jumlah: number; expense_categories: { jenis: string } | Array<{ jenis: string }> | null }>((a, b) => sb.from("expenses").select("tgl, jumlah, expense_categories(jenis)").eq("status", "aktif").gte("tgl", dari).lte("tgl", sampai).order("tgl").range(a, b)),
       ambilSemua<{ tgl: string; nilai_rugi: number }>((a, b) => sb.from("v_stock_losses").select("tgl, nilai_rugi").gte("tgl", dari).lte("tgl", sampai).order("tgl").range(a, b)),
+      ambilSemua<{ tgl: string; pendapatan: number; biaya_langsung: number }>((a, b) => sb.from("v_service_profit").select("tgl, pendapatan, biaya_langsung").gte("tgl", dari).lte("tgl", sampai).order("tgl").range(a, b)),
       sb.from("settings").select("is_pkp, tarif_pph_final_permil").maybeSingle(),
     ]);
-    const bulanan = ringkasBulanan(laba.map((r) => ({ tgl: r.tgl, omzet: Number(r.omzet), hpp: Number(r.hpp) })), biaya.filter((r) => !adalahPrive(r.expense_categories)).map((r) => ({ tgl: r.tgl, nilai: Number(r.jumlah) })), rugi.map((r) => ({ tgl: r.tgl, nilai: Number(r.nilai_rugi) })), biaya.filter((r) => adalahPrive(r.expense_categories)).map((r) => ({ tgl: r.tgl, nilai: Number(r.jumlah) })));
+    const bulanan = ringkasBulanan(laba.map((r) => ({ tgl: r.tgl, omzet: Number(r.omzet), hpp: Number(r.hpp) })), biaya.filter((r) => !adalahPrive(r.expense_categories)).map((r) => ({ tgl: r.tgl, nilai: Number(r.jumlah) })), rugi.map((r) => ({ tgl: r.tgl, nilai: Number(r.nilai_rugi) })), biaya.filter((r) => adalahPrive(r.expense_categories)).map((r) => ({ tgl: r.tgl, nilai: Number(r.jumlah) })), jasa.map((r) => ({ tgl: r.tgl, pendapatan: Number(r.pendapatan), biaya: Number(r.biaya_langsung) })));
     if (kode === "laba-rugi") {
       const kolom: Kolom[] = [{ kunci: "bulan", label: "Bulan", tipe: "teks" }, { kunci: "penjualan", label: "Penjualan bersih", tipe: "rupiah" }, { kunci: "hpp", label: "HPP", tipe: "rupiah" },
-        { kunci: "laba_kotor", label: "Laba kotor", tipe: "rupiah" }, { kunci: "biaya", label: "Biaya operasional", tipe: "rupiah" }, { kunci: "kerugian", label: "Kerugian kedaluwarsa dan susut", tipe: "rupiah" }, { kunci: "laba_bersih", label: "Laba bersih", tipe: "rupiah" }, { kunci: "prive", label: "Prive (di luar laba)", tipe: "rupiah" }];
+        { kunci: "laba_kotor", label: "Laba kotor", tipe: "rupiah" }, { kunci: "pendapatan_jasa", label: "Pendapatan sewa dan ekspedisi", tipe: "rupiah" }, { kunci: "biaya_jasa", label: "Biaya langsung ekspedisi", tipe: "rupiah" }, { kunci: "biaya", label: "Biaya operasional", tipe: "rupiah" }, { kunci: "kerugian", label: "Kerugian kedaluwarsa dan susut", tipe: "rupiah" }, { kunci: "laba_bersih", label: "Laba bersih", tipe: "rupiah" }, { kunci: "prive", label: "Prive (di luar laba)", tipe: "rupiah" }];
       const total: Record<string, string | number> = { bulan: "Total" };
       for (const k of kolom.slice(1)) total[k.kunci] = jumlahkan(bulanan, k.kunci);
-      return { judul: "Laba rugi bulanan", kolom, baris: bulanan, total, catatan: "Penjualan bersih = faktur terbit dikurangi retur, sebelum PPN. Biaya mengikuti tanggal biaya; kerugian dari barang dibuang dan selisih opname negatif. Prive (ambilan owner) tidak dihitung sebagai biaya dan tidak mengurangi laba bersih; ditampilkan terpisah." };
+      return { judul: "Laba rugi bulanan", kolom, baris: bulanan, total, catatan: "Penjualan bersih = faktur terbit dikurangi retur, sebelum PPN. Biaya mengikuti tanggal biaya; kerugian dari barang dibuang dan selisih opname negatif. Pendapatan sewa dan ekspedisi diambil dari faktur jasa yang terbit; biaya langsung ekspedisi = uang jalan, BBM, fee, dan biaya lain per trip. Prive (ambilan owner) tidak dihitung sebagai biaya dan tidak mengurangi laba bersih; ditampilkan terpisah." };
     }
     const permil = usaha?.tarif_pph_final_permil ?? 5;
     const kolom: Kolom[] = [{ kunci: "bulan", label: "Bulan", tipe: "teks" }, { kunci: "omzet", label: "Omzet bruto", tipe: "rupiah" }, { kunci: "pph", label: `PPh final ${permil / 10}%`, tipe: "rupiah" }];
-    const baris = bulanan.map((b) => ({ bulan: b.bulan as string, omzet: Number(b.penjualan), pph: hitungPph(Number(b.penjualan), permil) }));
+    const baris = bulanan.map((b) => ({ bulan: b.bulan as string, omzet: Number(b.penjualan) + Number(b.pendapatan_jasa), pph: hitungPph(Number(b.penjualan) + Number(b.pendapatan_jasa), permil) }));
     return { judul: "Rekap PPh final (pengingat)", kolom, baris, total: { bulan: "Total", omzet: jumlahkan(baris, "omzet"), pph: jumlahkan(baris, "pph") },
       catatan: usaha?.is_pkp ? "Usaha ini berstatus PKP: PPh final 0,5% tidak berlaku, PPN ada di faktur. Tabel ini hanya untuk perbandingan." : "Pengingat saja, bukan pelaporan pajak. Setor dan lapor sendiri atau lewat konsultan pajak." };
   }
@@ -175,6 +179,18 @@ export async function bangunLaporan(sb: SupabaseClient, kode: KodeLaporan, dari:
     return { judul: kode === "kendaraan" ? "Biaya kendaraan" : "Gaji dan prive", kolom: [{ kunci: "untuk", label, tipe: "teks" }, { kunci: "kategori", label: "Kategori", tipe: "teks" }, { kunci: "jumlah_catatan", label: "Jumlah catatan", tipe: "angka" }, { kunci: "total", label: "Total", tipe: "rupiah" }],
       baris, total: { untuk: "Total", total: jumlahkan(baris, "total") },
       catatan: kode === "kendaraan" ? "Hanya biaya yang ditandai kendaraan saat dicatat (BBM, servis, pajak, parkir dan tol)." : "Hanya kategori Gaji dan kategori prive. Isi kolom \"Untuk siapa\" saat mencatat agar terbaca per orang. Prive tidak dihitung sebagai biaya usaha." };
+  }
+
+  if (kode === "jasa") {
+    type Jasa = { jenis: string; tgl: string; customer_id: string; pendapatan: number; biaya_langsung: number };
+    const data = await ambilSemua<Jasa>((a, b) => sb.from("v_service_profit").select("jenis, tgl, customer_id, pendapatan, biaya_langsung").gte("tgl", dari).lte("tgl", sampai).order("tgl", { ascending: false }).range(a, b));
+    const ids = [...new Set(data.map((d) => d.customer_id))];
+    const { data: pel } = ids.length ? await sb.from("customers").select("id, nama").in("id", ids) : { data: [] as Array<{ id: string; nama: string }> };
+    const nama = new Map((pel ?? []).map((p: { id: string; nama: string }) => [p.id, p.nama]));
+    const baris = data.map((d) => ({ tgl: d.tgl, jenis: d.jenis === "sewa" ? "Sewa storage" : "Ekspedisi", pelanggan: nama.get(d.customer_id) ?? "-", pendapatan: Number(d.pendapatan), biaya: Number(d.biaya_langsung), laba: Number(d.pendapatan) - Number(d.biaya_langsung) }));
+    return { judul: "Sewa dan ekspedisi", kolom: [{ kunci: "tgl", label: "Tanggal", tipe: "tanggal" }, { kunci: "jenis", label: "Jenis", tipe: "teks" }, { kunci: "pelanggan", label: "Pelanggan", tipe: "teks" }, { kunci: "pendapatan", label: "Pendapatan", tipe: "rupiah" }, { kunci: "biaya", label: "Biaya langsung", tipe: "rupiah" }, { kunci: "laba", label: "Laba", tipe: "rupiah" }],
+      baris, total: { tgl: "Total", pendapatan: jumlahkan(baris, "pendapatan"), biaya: jumlahkan(baris, "biaya"), laba: jumlahkan(baris, "laba") },
+      catatan: "Faktur sewa dan ekspedisi yang terbit (tanpa PPN). Biaya langsung hanya ada untuk ekspedisi: uang jalan, BBM, fee, dan biaya lain per trip." };
   }
 
   if (kode === "harga-diubah") {

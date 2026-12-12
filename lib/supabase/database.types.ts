@@ -899,6 +899,7 @@ export type Database = {
           id: string
           is_pkp: boolean
           jatuh_tempo: string
+          jenis_jasa: string | null
           nomor: string
           order_id: string | null
           ppn: number
@@ -925,6 +926,7 @@ export type Database = {
           id?: string
           is_pkp?: boolean
           jatuh_tempo: string
+          jenis_jasa?: string | null
           nomor: string
           order_id?: string | null
           ppn?: number
@@ -950,6 +952,7 @@ export type Database = {
           id?: string
           is_pkp?: boolean
           jatuh_tempo?: string
+          jenis_jasa?: string | null
           nomor?: string
           order_id?: string | null
           ppn?: number
@@ -2237,6 +2240,126 @@ export type Database = {
           },
         ]
       }
+      storage_bills: {
+        Row: {
+          contract_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          invoice_id: string
+          jumlah_tetap: number
+          jumlah_volume: number
+          periode: string
+          qty: number
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          contract_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_id: string
+          jumlah_tetap: number
+          jumlah_volume: number
+          periode: string
+          qty?: number
+          total: number
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_id?: string
+          jumlah_tetap?: number
+          jumlah_volume?: number
+          periode?: string
+          qty?: number
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storage_bills_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "storage_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storage_bills_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: true
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "storage_bills_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: true
+            referencedRelation: "v_invoice_balance"
+            referencedColumns: ["invoice_id"]
+          },
+          {
+            foreignKeyName: "storage_bills_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: true
+            referencedRelation: "v_invoice_balance_internal"
+            referencedColumns: ["invoice_id"]
+          },
+        ]
+      }
+      storage_contracts: {
+        Row: {
+          aktif: boolean
+          catatan: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          nama: string
+          satuan: string
+          tarif_per_satuan: number
+          tarif_tetap: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aktif?: boolean
+          catatan?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          nama: string
+          satuan?: string
+          tarif_per_satuan?: number
+          tarif_tetap?: number
+          updated_at?: string
+        }
+        Update: {
+          aktif?: boolean
+          catatan?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          nama?: string
+          satuan?: string
+          tarif_per_satuan?: number
+          tarif_tetap?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storage_contracts_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           aktif: boolean
@@ -2273,6 +2396,103 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      transport_trips: {
+        Row: {
+          asal: string | null
+          bbm: number
+          biaya_lain: number
+          catatan: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          fee: number
+          id: string
+          invoice_id: string
+          sopir: string | null
+          tagihan: number
+          tgl: string
+          tujuan: string | null
+          uang_jalan: number
+          updated_at: string
+          vehicle_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          asal?: string | null
+          bbm?: number
+          biaya_lain?: number
+          catatan?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          fee?: number
+          id?: string
+          invoice_id: string
+          sopir?: string | null
+          tagihan: number
+          tgl: string
+          tujuan?: string | null
+          uang_jalan?: number
+          updated_at?: string
+          vehicle_id?: string | null
+        }
+        Update: {
+          asal?: string | null
+          bbm?: number
+          biaya_lain?: number
+          catatan?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          fee?: number
+          id?: string
+          invoice_id?: string
+          sopir?: string | null
+          tagihan?: number
+          tgl?: string
+          tujuan?: string | null
+          uang_jalan?: number
+          updated_at?: string
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transport_trips_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transport_trips_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: true
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transport_trips_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: true
+            referencedRelation: "v_invoice_balance"
+            referencedColumns: ["invoice_id"]
+          },
+          {
+            foreignKeyName: "transport_trips_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: true
+            referencedRelation: "v_invoice_balance_internal"
+            referencedColumns: ["invoice_id"]
+          },
+          {
+            foreignKeyName: "transport_trips_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       unrecorded_stock_log: {
         Row: {
@@ -2603,6 +2823,18 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_service_profit: {
+        Row: {
+          biaya_langsung: number | null
+          customer_id: string | null
+          invoice_id: string | null
+          jenis: string | null
+          pendapatan: number | null
+          tgl: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       v_stock_balance: {
         Row: {
           batch_id: string | null
@@ -2765,6 +2997,24 @@ export type Database = {
           p_jumlah: number
           p_site?: string
           p_tgl: string
+        }
+        Returns: string
+      }
+      catat_trip_ekspedisi: {
+        Args: {
+          p_asal: string
+          p_bbm?: number
+          p_biaya_lain?: number
+          p_catatan?: string
+          p_customer: string
+          p_fee?: number
+          p_jatuh_tempo?: string
+          p_sopir: string
+          p_tagihan: number
+          p_tgl: string
+          p_tujuan: string
+          p_uang_jalan?: number
+          p_vehicle: string
         }
         Returns: string
       }
@@ -2931,6 +3181,16 @@ export type Database = {
         }[]
       }
       today_local: { Args: Record<PropertyKey, never>; Returns: string }
+      terbit_tagihan_sewa: {
+        Args: {
+          p_catatan?: string
+          p_contract: string
+          p_jatuh_tempo?: string
+          p_periode: string
+          p_qty?: number
+        }
+        Returns: string
+      }
       unit_amount: {
         Args: {
           p_berat: number

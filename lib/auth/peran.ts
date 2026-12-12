@@ -11,7 +11,7 @@ export const NAMA_PERAN: Record<Peran, string> = {
 
 export type IkonNav =
   | "beranda" | "penjualan" | "stok" | "piutang" | "pembelian" | "produk"
-  | "pelanggan" | "pemasok" | "gudang" | "harga" | "biaya" | "laporan" | "pengaturan" | "pengguna";
+  | "pelanggan" | "pemasok" | "gudang" | "harga" | "biaya" | "jasa" | "laporan" | "pengaturan" | "pengguna";
 
 export type ItemNav = {
   href: string;
@@ -35,6 +35,7 @@ export const NAV: readonly ItemNav[] = [
   { href: "/pemasok", label: "Pemasok", ikon: "pemasok", peran: ["owner", "admin", "keuangan", "gudang"] },
   { href: "/daftar-harga", label: "Daftar harga", ikon: "harga", peran: ["owner", "admin", "keuangan"] },
   { href: "/gudang", label: "Gudang", ikon: "gudang", peran: ["owner", "admin"] },
+  { href: "/jasa", label: "Sewa dan ekspedisi", ikon: "jasa", peran: ["owner", "admin", "keuangan"] },
   { href: "/biaya", label: "Biaya", ikon: "biaya", peran: ["owner", "admin", "keuangan"] },
   { href: "/laporan", label: "Laporan", ikon: "laporan", peran: ["owner", "admin", "keuangan"] },
   { href: "/pengaturan", label: "Pengaturan", ikon: "pengaturan", peran: ["owner"] },
