@@ -44,7 +44,16 @@ export const skemaPick = z.object({
   berat_text: z.string().max(20).default(""),
   alasan_ganti_batch: z.string().trim().max(300).default(""),
 });
+/** Stok lama yang belum terdata: dipakai menutup kekurangan stok tercatat saat picking. */
+export const skemaStokLama = z.object({
+  order_item_id: uuid("Baris order tidak valid"),
+  jumlah: z.coerce.number({ error: "Jumlah harus berupa angka" }).int("Jumlah harus bilangan bulat").min(1, "Jumlah minimal 1").max(10_000, "Jumlah terlalu besar"),
+  berat_text: z.string().max(20).default(""),
+  tgl_kedaluwarsa: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "Tanggal tidak valid").default(""),
+  alasan: z.string().trim().min(3, "Alasan wajib diisi (minimal 3 karakter)").max(300),
+});
 export const skemaPicking = z.object({
   order_id: uuid("Order tidak valid"),
-  picks: z.array(skemaPick).min(1, "Belum ada barang yang dipilih").max(500),
-});
+  picks: z.array(skemaPick).max(500).default([]),
+  lama: z.array(skemaStokLama).max(100).default([]),
+}).refine((v) => v.picks.length + v.lama.length > 0, { message: "Belum ada barang yang dipilih", path: ["picks"] });
