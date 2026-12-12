@@ -52,7 +52,7 @@ export function FormPO({ pemasok, produk, hariIni }: { pemasok: Array<{ id: stri
                   {(a) => (
                     <select {...a} value={b.product_id} onChange={(ev) => ubah(i, "product_id", ev.target.value)} className={kelasIsian}>
                       <option value="">Pilih produk</option>
-                      {produk.map((p) => <option key={p.id} value={p.id}>{p.nama} ({p.sku})</option>)}
+                      {produk.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}
                     </select>
                   )}
                 </Isian>

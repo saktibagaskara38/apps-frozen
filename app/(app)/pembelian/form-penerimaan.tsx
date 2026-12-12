@@ -124,7 +124,7 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
                     {(a) => (
                       <select {...a} value={b.product_id} disabled={Boolean(b.po_item_id)} onChange={(ev) => ubah(i, "product_id", ev.target.value)} className={kelasIsian}>
                         <option value="">Pilih produk</option>
-                        {produk.map((p) => <option key={p.id} value={p.id}>{p.nama} ({p.sku})</option>)}
+                        {produk.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}
                       </select>
                     )}
                   </Isian>

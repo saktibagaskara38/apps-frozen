@@ -37,7 +37,7 @@ export function HargaKhusus({ customerId, items, produk, bolehUbah }: {
               {(a) => (
                 <select {...a} name="product_id" defaultValue="" className={kelasIsian}>
                   <option value="" disabled>Pilih produk</option>
-                  {produk.map((p) => <option key={p.id} value={p.id}>{p.nama} ({p.sku}) · per {p.satuan}</option>)}
+                  {produk.map((p) => <option key={p.id} value={p.id}>{p.nama} · per {p.satuan}</option>)}
                 </select>
               )}
             </Isian>
