@@ -67,9 +67,16 @@ describe("daftar berat karton", () => {
   });
   it("jumlah berat harus sama dengan karton diterima (dikurangi ditolak)", () => {
     const dasar = { qty_diterima_dasar: 3, qty_ditolak_dasar: 1, berat_text: "10 11" };
-    expect(periksaBeratItem("catch_weight", dasar)).toEqual({ gram: [10000, 11000], galat: null });
+    expect(periksaBeratItem("catch_weight", dasar)).toEqual({ gram: [10000, 11000], galat: null, rata: false });
     expect(periksaBeratItem("catch_weight", { ...dasar, berat_text: "10" }).galat).toMatch(/2 karton/);
-    expect(periksaBeratItem("fixed", { ...dasar, berat_text: "" })).toEqual({ gram: null, galat: null });
+    expect(periksaBeratItem("fixed", { ...dasar, berat_text: "" })).toEqual({ gram: null, galat: null, rata: false });
+  });
+  it("mode berat total membagi rata dan menandai rata-rata", () => {
+    const r = periksaBeratItem("catch_weight", { qty_diterima_dasar: 3, qty_ditolak_dasar: 0, berat_text: "", berat_mode: "total", berat_total_text: "10" });
+    expect(r).toEqual({ gram: [3334, 3333, 3333], galat: null, rata: true });
+    expect(periksaBeratItem("catch_weight", { qty_diterima_dasar: 3, qty_ditolak_dasar: 0, berat_text: "", berat_mode: "total", berat_total_text: "" }).galat).not.toBeNull();
+    // karton ditolak tidak ikut dibagi
+    expect(periksaBeratItem("catch_weight", { qty_diterima_dasar: 3, qty_ditolak_dasar: 1, berat_text: "", berat_mode: "total", berat_total_text: "20" }).gram).toEqual([10000, 10000]);
   });
 });
 

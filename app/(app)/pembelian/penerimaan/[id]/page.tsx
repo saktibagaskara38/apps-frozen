@@ -61,7 +61,7 @@ export default async function DetailPenerimaan({ params, searchParams }: { param
               <li key={i.id} className="space-y-2 p-4">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <span className="min-w-0 flex-1 basis-48"><span className="block font-medium">{i.products?.nama}</span><span className="text-xs text-muted">{i.products?.sku} · batch {i.nomor_batch} · exp {formatTanggal(i.tgl_kedaluwarsa)}</span></span>
-                  <span className="text-sm tabular-nums">Diterima {terima} {kw ? "karton" : "pack"}{i.qty_ditolak_dasar > 0 && ` (ditolak ${i.qty_ditolak_dasar})`}{kw && gram > 0 && ` · ${formatBerat(gram)}`}</span>
+                  <span className="text-sm tabular-nums">Diterima {terima} {kw ? "karton" : "pack"}{i.qty_ditolak_dasar > 0 && ` (ditolak ${i.qty_ditolak_dasar})`}{kw && gram > 0 && ` · ${formatBerat(gram)}`}{kw && i.berat_rata && " · berat rata-rata"}</span>
                   <span className="text-sm text-muted">{i.locations?.kode} {i.locations?.nama}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">

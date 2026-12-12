@@ -121,6 +121,7 @@ export type Database = {
       batches: {
         Row: {
           asal: string
+          berat_rata: boolean
           catatan_terima: string | null
           created_at: string
           created_by: string | null
@@ -138,6 +139,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           asal?: string
+          berat_rata?: boolean
           catatan_terima?: string | null
           created_at?: string
           created_by?: string | null
@@ -154,6 +156,7 @@ export type Database = {
         }
         Update: {
           asal?: string
+          berat_rata?: boolean
           catatan_terima?: string | null
           created_at?: string
           created_by?: string | null
@@ -597,6 +600,7 @@ export type Database = {
       goods_receipt_items: {
         Row: {
           berat_karton_gram: number[] | null
+          berat_rata: boolean
           catatan: string | null
           created_at: string
           created_by: string | null
@@ -617,6 +621,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           berat_karton_gram?: number[] | null
+          berat_rata?: boolean
           catatan?: string | null
           created_at?: string
           created_by?: string | null
@@ -636,6 +641,7 @@ export type Database = {
         }
         Update: {
           berat_karton_gram?: number[] | null
+          berat_rata?: boolean
           catatan?: string | null
           created_at?: string
           created_by?: string | null
@@ -2742,6 +2748,7 @@ export type Database = {
         Args: { p_batch: string }
         Returns: {
           asal: string
+          berat_rata: boolean
           catatan_terima: string | null
           created_at: string
           created_by: string | null

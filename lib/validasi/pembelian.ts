@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { bacaBeratKg } from "@/lib/format/berat";
+import { bacaBeratKg, bagiBeratTotal } from "@/lib/format/berat";
 
 const uuid = (pesan: string) => z.string().uuid(pesan);
 const tanggal = (pesan: string) => z.string().regex(/^\d{4}-\d{2}-\d{2}$/, pesan);
@@ -41,6 +41,8 @@ export const skemaItemPenerimaan = z.object({
   qty_diterima_dasar: angkaBulat("Jumlah diterima", 0),
   qty_ditolak_dasar: angkaBulat("Jumlah ditolak", 0),
   berat_text: z.string().max(5000, "Daftar berat terlalu panjang").default(""),
+  berat_mode: z.enum(["satuan", "total"]).default("satuan"),
+  berat_total_text: z.string().max(20, "Berat total terlalu panjang").default(""),
   harga: rupiahOpsi,
   catatan: teksOpsi(300),
 }).superRefine((v, ctx) => {
@@ -60,13 +62,17 @@ export const skemaPenerimaan = z.object({
 export type InputPenerimaan = z.infer<typeof skemaPenerimaan>;
 
 /** Periksa daftar berat terhadap jenis produk. Mengembalikan gram per karton diterima, atau pesan galat. */
-export function periksaBeratItem(tracking: "fixed" | "catch_weight", it: { qty_diterima_dasar: number; qty_ditolak_dasar: number; berat_text: string }):
-  { gram: number[] | null; galat: string | null } {
-  if (tracking === "fixed") return { gram: null, galat: null };
+export function periksaBeratItem(tracking: "fixed" | "catch_weight", it: { qty_diterima_dasar: number; qty_ditolak_dasar: number; berat_text: string; berat_mode?: "satuan" | "total"; berat_total_text?: string }):
+  { gram: number[] | null; galat: string | null; rata: boolean } {
+  if (tracking === "fixed") return { gram: null, galat: null, rata: false };
   const terima = it.qty_diterima_dasar - it.qty_ditolak_dasar;
-  if (terima === 0) return { gram: [], galat: null };
+  if (terima === 0) return { gram: [], galat: null, rata: false };
+  if (it.berat_mode === "total") {
+    const t = bagiBeratTotal(it.berat_total_text ?? "", terima);
+    return t.galat ? { gram: null, galat: t.galat, rata: false } : { gram: t.gram, galat: null, rata: true };
+  }
   const b = bacaBeratKg(it.berat_text);
-  if (b.galat) return { gram: null, galat: b.galat };
-  if (b.gram.length !== terima) return { gram: null, galat: `Isi berat untuk ${terima} karton yang diterima (baru ${b.gram.length})` };
-  return { gram: b.gram, galat: null };
+  if (b.galat) return { gram: null, galat: b.galat, rata: false };
+  if (b.gram.length !== terima) return { gram: null, galat: `Isi berat untuk ${terima} karton yang diterima (baru ${b.gram.length})`, rata: false };
+  return { gram: b.gram, galat: null, rata: false };
 }

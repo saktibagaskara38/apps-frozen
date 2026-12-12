@@ -7,7 +7,7 @@ import { InputTeks, Isian, kelasIsian } from "@/components/ui/isian";
 import { Kartu, Pesan } from "@/components/ui/kartu";
 import { Tombol } from "@/components/ui/tombol";
 import type { Status } from "@/lib/aksi/util";
-import { bacaBeratKg } from "@/lib/format/berat";
+import { bacaBeratKg, bagiBeratTotal } from "@/lib/format/berat";
 import { kedaluwarsaOtomatis, nomorBatchOtomatis } from "@/lib/pembelian/restok";
 import { buatPenerimaan } from "./aksi";
 
@@ -15,7 +15,7 @@ type Produk = { id: string; nama: string; sku: string; tracking: "fixed" | "catc
 type Lokasi = { id: string; label: string };
 type Baris = {
   po_item_id: string; product_id: string; nomor_batch: string; tgl_produksi: string; tgl_kedaluwarsa: string; suhu_terima_c: string;
-  kondisi_kemasan: "baik" | "rusak"; location_id: string; qty_diterima_dasar: string; qty_ditolak_dasar: string; berat_text: string; harga: string; catatan: string;
+  kondisi_kemasan: "baik" | "rusak"; location_id: string; qty_diterima_dasar: string; qty_ditolak_dasar: string; berat_text: string; berat_mode: "satuan" | "total"; berat_total_text: string; harga: string; catatan: string;
 };
 export type BawaanProduk = { umur: number | null; lokasi: string | null; harga: number | null };
 export type DariPO = { po_id: string; supplier_id: string; items: Array<{ po_item_id: string; product_id: string; sisa: number; harga: number | null }> };
@@ -24,7 +24,7 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
   pemasok: Array<{ id: string; nama: string }>; produk: Produk[]; lokasi: Lokasi[]; suhuMaks: number; bolehHarga: boolean; hariIni: string; dariPO?: DariPO; bawaan?: Record<string, BawaanProduk>;
 }) {
   const [s, aksi] = useActionState<Status, FormData>(buatPenerimaan, {});
-  const kosong = (): Baris => ({ po_item_id: "", product_id: "", nomor_batch: "", tgl_produksi: "", tgl_kedaluwarsa: "", suhu_terima_c: "", kondisi_kemasan: "baik", location_id: lokasi[0]?.id ?? "", qty_diterima_dasar: "", qty_ditolak_dasar: "0", berat_text: "", harga: "", catatan: "" });
+  const kosong = (): Baris => ({ po_item_id: "", product_id: "", nomor_batch: "", tgl_produksi: "", tgl_kedaluwarsa: "", suhu_terima_c: "", kondisi_kemasan: "baik", location_id: lokasi[0]?.id ?? "", qty_diterima_dasar: "", qty_ditolak_dasar: "0", berat_text: "", berat_mode: "satuan", berat_total_text: "", harga: "", catatan: "" });
   /** Isi otomatis dari data produk: kedaluwarsa = tanggal terima + umur simpan, batch = SKU-YYMMDD, lokasi dan harga terakhir. */
   const isiOtomatis = (b: Baris, productId: string, tglTerima: string, suhu: string): Baris => {
     const pr = produk.find((p) => p.id === productId);
@@ -90,7 +90,7 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
           const dit = Number(b.qty_diterima_dasar) || 0;
           const tol = Number(b.qty_ditolak_dasar) || 0;
           const terima = Math.max(0, dit - tol);
-          const berat = kw ? bacaBeratKg(b.berat_text) : null;
+          const berat = kw ? (b.berat_mode === "total" ? bagiBeratTotal(b.berat_total_text, terima) : bacaBeratKg(b.berat_text)) : null;
           const suhu = b.suhu_terima_c === "" ? null : Number(b.suhu_terima_c.replace(",", "."));
           const suhuTinggi = suhu !== null && !Number.isNaN(suhu) && suhu > suhuMaks;
           const k = (f: string) => e[`items.${i}.${f}`];
@@ -143,6 +143,16 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
                   {bolehHarga && <InputTeks id={`h-${i}`} type="number" inputMode="numeric" label={kw ? "Harga beli / kg" : "Harga beli / pack"} value={b.harga} onChange={(ev) => ubah(i, "harga", ev.target.value)} error={k("harga")} hint={b.po_item_id ? "Terisi dari PO bila ada." : "Wajib sebelum konfirmasi."} />}
                 </div>
                 {kw && (
+                  <div role="group" aria-label="Cara mengisi berat" className="flex flex-wrap gap-2">
+                    <Tombol type="button" varian={b.berat_mode === "satuan" ? "utama" : "sekunder"} aria-pressed={b.berat_mode === "satuan"} onClick={() => ubah(i, "berat_mode", "satuan")}>Timbang satu-satu</Tombol>
+                    <Tombol type="button" varian={b.berat_mode === "total" ? "utama" : "sekunder"} aria-pressed={b.berat_mode === "total"} onClick={() => ubah(i, "berat_mode", "total")}>Berat total saja</Tombol>
+                  </div>
+                )}
+                {kw && b.berat_mode === "total" && (
+                  <InputTeks id={`wt-${i}`} inputMode="decimal" label={`Berat total ${terima} karton (kg)`} value={b.berat_total_text} onChange={(ev) => ubah(i, "berat_total_text", ev.target.value)} error={k("berat_total_text")}
+                    hint="Satu angka dari nota atau timbangan besar. Berat tiap karton dihitung rata-rata dan ditandai sebagai perkiraan." />
+                )}
+                {kw && b.berat_mode === "satuan" && (
                   <Isian id={`w-${i}`} label={`Berat tiap karton diterima (kg), ${terima} karton`} error={k("berat_text")}
                     hint="Satu angka per baris, atau tempel daftar dipisah spasi. Contoh: 10,2">
                     {(a) => <textarea {...a} rows={4} value={b.berat_text} onChange={(ev) => ubah(i, "berat_text", ev.target.value)} className={`${kelasIsian} py-2 font-mono`} />}
@@ -150,6 +160,7 @@ export function FormPenerimaan({ pemasok, produk, lokasi, suhuMaks, bolehHarga, 
                 )}
                 {kw && berat && !berat.galat && (
                   <p role="status" className={`text-sm tabular-nums ${berat.gram.length === terima ? "text-ok" : "text-warn"}`}>
+                    {b.berat_mode === "total" && "Rata-rata "}{b.berat_mode === "total" && berat.gram.length > 0 && `${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 3 }).format(berat.gram[0]! / 1000)} kg per karton · `}
                     {berat.gram.length} dari {terima} karton · total {new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(berat.gram.reduce((a, g) => a + g, 0) / 1000)} kg
                   </p>
                 )}

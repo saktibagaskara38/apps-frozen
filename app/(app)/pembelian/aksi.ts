@@ -146,8 +146,8 @@ export async function buatPenerimaan(_prev: Status, form: FormData): Promise<Sta
     const pr = peta.get(it.product_id);
     if (!pr) { errors[`items.${i}.product_id`] = "Produk tidak ditemukan"; return null; }
     const b = periksaBeratItem(pr.tracking, it);
-    if (b.galat) errors[`items.${i}.berat_text`] = b.galat;
-    return { it, gram: b.gram };
+    if (b.galat) errors[`items.${i}.${it.berat_mode === "total" ? "berat_total_text" : "berat_text"}`] = b.galat;
+    return { it, gram: b.gram, rata: b.rata };
   });
   if (Object.keys(errors).length) return { errors, error: "Ada isian yang perlu diperbaiki." };
 
@@ -161,7 +161,7 @@ export async function buatPenerimaan(_prev: Status, form: FormData): Promise<Sta
       receipt_id: gr.id, po_item_id: b!.it.po_item_id ?? null, product_id: b!.it.product_id, nomor_batch: b!.it.nomor_batch,
       tgl_produksi: b!.it.tgl_produksi, tgl_kedaluwarsa: b!.it.tgl_kedaluwarsa, suhu_terima_c: b!.it.suhu_terima_c,
       kondisi_kemasan: b!.it.kondisi_kemasan, location_id: b!.it.location_id, qty_diterima_dasar: b!.it.qty_diterima_dasar,
-      qty_ditolak_dasar: b!.it.qty_ditolak_dasar, berat_karton_gram: b!.gram, catatan: b!.it.catatan ?? null,
+      qty_ditolak_dasar: b!.it.qty_ditolak_dasar, berat_karton_gram: b!.gram, berat_rata: b!.rata, catatan: b!.it.catatan ?? null,
     })),
   ).select("id");
   if (e2 || !tersimpan) {
