@@ -9,19 +9,26 @@ import type { Status } from "@/lib/aksi/util";
 import { formatRupiah } from "@/lib/format";
 import { buatOrder, infoPelanggan, type InfoPelanggan } from "./aksi";
 
-type Produk = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight"; pricing_unit: "pack" | "karton" | "kg" };
-type Baris = { product_id: string; qty: string; berat_kg_text: string };
+type Merek = { id: string; nama: string; stok: number };
+type Produk = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight"; pricing_unit: "pack" | "karton" | "kg"; merek: Merek[] };
+type Baris = { product_id: string; brand_id: string; qty: string; berat_kg_text: string };
 
 export function FormOrder({ pelanggan, produk, hariIni }: { pelanggan: Array<{ id: string; nama: string }>; produk: Produk[]; hariIni: string }) {
   const [s, aksi] = useActionState<Status, FormData>(buatOrder, {});
   const [cust, setCust] = useState("");
   const [tgl, setTgl] = useState(hariIni);
   const [catatan, setCatatan] = useState("");
-  const [items, setItems] = useState<Baris[]>([{ product_id: "", qty: "", berat_kg_text: "" }]);
+  const [items, setItems] = useState<Baris[]>([{ product_id: "", brand_id: "", qty: "", berat_kg_text: "" }]);
   const [info, setInfo] = useState<InfoPelanggan | null>(null);
   const [memuat, mulai] = useTransition();
   const e = s.errors ?? {};
-  const ubah = (i: number, k: keyof Baris, v: string) => setItems((a) => a.map((b, j) => (j === i ? { ...b, [k]: v } : b)));
+  const ubah = (i: number, k: keyof Baris, v: string) => setItems((a) => a.map((b, j) => {
+    if (j !== i) return b;
+    if (k !== "product_id") return { ...b, [k]: v };
+    // Ganti produk: merek dipilih otomatis bila hanya satu, kalau tidak pilih ulang.
+    const m = produk.find((p) => p.id === v)?.merek ?? [];
+    return { ...b, product_id: v, brand_id: m.length === 1 ? m[0]!.id : "" };
+  }));
 
   useEffect(() => {
     if (!cust) return;
@@ -75,12 +82,20 @@ export function FormOrder({ pelanggan, produk, hariIni }: { pelanggan: Array<{ i
             const h = hargaDari(b);
             const sub = taksir(b, pr);
             return (
-              <li key={i} className="grid gap-3 rounded-md border border-line p-3 sm:grid-cols-[1fr_8rem_9rem_auto] sm:items-end">
+              <li key={i} className="grid gap-3 rounded-md border border-line p-3 sm:grid-cols-[1fr_12rem_8rem_9rem_auto] sm:items-end">
                 <Isian id={`p-${i}`} label="Produk" error={e[`items.${i}.product_id`]}>
                   {(a) => (
                     <select {...a} value={b.product_id} onChange={(ev) => ubah(i, "product_id", ev.target.value)} className={kelasIsian}>
                       <option value="">Pilih produk</option>
                       {produk.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}
+                    </select>
+                  )}
+                </Isian>
+                <Isian id={`m-${i}`} label="Merek" error={e[`items.${i}.brand_id`]}>
+                  {(a) => (
+                    <select {...a} value={b.brand_id} disabled={!pr} onChange={(ev) => ubah(i, "brand_id", ev.target.value)} className={kelasIsian}>
+                      <option value="">{pr ? "Pilih merek" : "Pilih produk dulu"}</option>
+                      {(pr?.merek ?? []).map((m) => <option key={m.id} value={m.id}>{m.nama} · stok {m.stok}</option>)}
                     </select>
                   )}
                 </Isian>
@@ -90,7 +105,7 @@ export function FormOrder({ pelanggan, produk, hariIni }: { pelanggan: Array<{ i
                 ) : <div className="hidden sm:block" />}
                 <Tombol type="button" varian="polos" aria-label={`Hapus baris ${i + 1}`} disabled={items.length === 1} onClick={() => setItems((x) => x.filter((_, j) => j !== i))}><Trash2 size={18} aria-hidden /></Tombol>
                 {pr && cust && (
-                  <p className="text-sm sm:col-span-4">
+                  <p className="text-sm sm:col-span-5">
                     {h == null ? <span className="text-crit">Belum ada harga untuk pelanggan ini</span> : <>Harga {formatRupiah(h)} / {pr.pricing_unit}{sub != null && <> · perkiraan <span className="font-medium tabular-nums">{formatRupiah(sub)}</span></>}</>}
                   </p>
                 )}
@@ -98,7 +113,7 @@ export function FormOrder({ pelanggan, produk, hariIni }: { pelanggan: Array<{ i
             );
           })}
         </ul>
-        <Tombol type="button" varian="sekunder" className="mt-3" onClick={() => setItems((a) => [...a, { product_id: "", qty: "", berat_kg_text: "" }])}><Plus size={16} aria-hidden /> Tambah barang</Tombol>
+        <Tombol type="button" varian="sekunder" className="mt-3" onClick={() => setItems((a) => [...a, { product_id: "", brand_id: "", qty: "", berat_kg_text: "" }])}><Plus size={16} aria-hidden /> Tambah barang</Tombol>
       </Kartu>
       {lewatLimit && <Pesan nada="warn">Order ini melewati limit kredit pelanggan. Tetap bisa dikirim, tetapi menunggu persetujuan admin atau owner.</Pesan>}
       {info && info.terlambatMaks > 0 && <Pesan nada="warn">Pelanggan punya faktur terlambat {info.terlambatMaks} hari.</Pesan>}

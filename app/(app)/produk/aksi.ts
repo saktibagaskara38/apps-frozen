@@ -32,10 +32,19 @@ export async function simpanProduk(_prev: Status, form: FormData): Promise<Statu
     produkId = data.id;
   }
   if (produkId) {
-    const { error: eHapus } = await supabase.from("product_brands").delete().eq("product_id", produkId);
-    if (eHapus) return { error: "Produk tersimpan, tetapi merek gagal disimpan. Buka produk lagi dan simpan ulang." };
-    const { error: eMerek } = await supabase.from("product_brands").insert(merek.data.map((brand_id) => ({ product_id: produkId, brand_id })));
-    if (eMerek) return { error: "Produk tersimpan, tetapi merek gagal disimpan. Buka produk lagi dan simpan ulang." };
+    // Hanya tambah yang baru dan lepas yang dihapus: merek yang sudah dipakai stok/transaksi dilindungi database.
+    const { data: lama } = await supabase.from("product_brands").select("brand_id").eq("product_id", produkId);
+    const idLama = (lama ?? []).map((x) => x.brand_id);
+    const tambah = merek.data.filter((b) => !idLama.includes(b));
+    const lepas = idLama.filter((b) => !merek.data.includes(b));
+    if (tambah.length) {
+      const { error: eTambah } = await supabase.from("product_brands").insert(tambah.map((brand_id) => ({ product_id: produkId, brand_id })));
+      if (eTambah) return { error: "Produk tersimpan, tetapi merek gagal disimpan. Buka produk lagi dan simpan ulang." };
+    }
+    if (lepas.length) {
+      const { error: eLepas } = await supabase.from("product_brands").delete().eq("product_id", produkId).in("brand_id", lepas);
+      if (eLepas) return { errors: { brand_id: eLepas.message?.includes("sudah dipakai") ? eLepas.message : "Merek tidak bisa dilepas karena sudah dipakai di stok atau transaksi produk ini." } };
+    }
   }
   if (produkId && v.tracking === "fixed") {
     const { data: ada } = await supabase.from("product_uoms").select("id").eq("product_id", produkId).ilike("nama", "karton").maybeSingle();

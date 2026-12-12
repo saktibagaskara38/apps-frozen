@@ -6,6 +6,10 @@ import { FormPenerimaan, type BawaanProduk, type DariPO } from "../../form-pener
 
 export const metadata = { title: "Terima barang" };
 
+// Merek aktif milik produk; merek nonaktif tetap muncul bila sudah tercantum di PO yang sedang diterima.
+const merekAktif = (a: Array<{ brands: { id: string; nama: string; aktif: boolean } | null }>, dariPO: Set<string>) =>
+  a.flatMap((x) => (x.brands && (x.brands.aktif || dariPO.has(x.brands.id)) ? [{ id: x.brands.id, nama: x.brands.nama }] : [])).sort((x, y) => x.nama.localeCompare(y.nama));
+
 export default async function PenerimaanBaru({ searchParams }: { searchParams: Promise<{ po?: string }> }) {
   const { po } = await searchParams;
   const sesi = await ambilSesi();
@@ -14,7 +18,7 @@ export default async function PenerimaanBaru({ searchParams }: { searchParams: P
   const supabase = await createClient();
   const [{ data: pemasok }, { data: produk }, { data: lokasi }, { data: usaha }] = await Promise.all([
     supabase.from("suppliers").select("id, nama").eq("aktif", true).order("nama"),
-    supabase.from("products").select("id, nama, sku, tracking, shelf_life_days").eq("aktif", true).order("nama"),
+    supabase.from("products").select("id, nama, sku, tracking, shelf_life_days, product_brands(brands(id, nama, aktif))").eq("aktif", true).order("nama"),
     supabase.from("locations").select("id, kode, nama, warehouses(nama)").eq("aktif", true).eq("tipe", "normal").order("kode"),
     supabase.from("settings").select("timezone, suhu_maks_terima_c").maybeSingle(),
   ]);
@@ -37,7 +41,7 @@ export default async function PenerimaanBaru({ searchParams }: { searchParams: P
 
   let dariPO: DariPO | undefined;
   if (po && /^[0-9a-f-]{36}$/i.test(po)) {
-    const { data } = await supabase.from("purchase_orders").select("id, supplier_id, status, purchase_order_items(id, product_id, qty_pesan_dasar)").eq("id", po).maybeSingle();
+    const { data } = await supabase.from("purchase_orders").select("id, supplier_id, status, purchase_order_items(id, product_id, brand_id, qty_pesan_dasar)").eq("id", po).maybeSingle();
     if (!data || (data.status !== "dipesan" && data.status !== "sebagian")) notFound();
     const ids = data.purchase_order_items.map((i) => i.id);
     const [{ data: sudah }, { data: harga }] = await Promise.all([
@@ -49,13 +53,13 @@ export default async function PenerimaanBaru({ searchParams }: { searchParams: P
     const hargaPeta = new Map((harga ?? []).map((h) => [h.ref_id, h.harga_per_unit]));
     dariPO = {
       po_id: data.id, supplier_id: data.supplier_id,
-      items: data.purchase_order_items.map((i) => ({ po_item_id: i.id, product_id: i.product_id, sisa: Math.max(0, i.qty_pesan_dasar - (terima.get(i.id) ?? 0)), harga: hargaPeta.get(i.id) ?? null })).filter((i) => i.sisa > 0),
+      items: data.purchase_order_items.map((i) => ({ po_item_id: i.id, product_id: i.product_id, brand_id: i.brand_id, sisa: Math.max(0, i.qty_pesan_dasar - (terima.get(i.id) ?? 0)), harga: hargaPeta.get(i.id) ?? null })).filter((i) => i.sisa > 0),
     };
   }
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Terima barang</h1>
-      <FormPenerimaan pemasok={pemasok ?? []} produk={produk ?? []} bolehHarga={bolehHarga} hariIni={hariIniDi(usaha?.timezone)} suhuMaks={usaha?.suhu_maks_terima_c ?? -18} dariPO={dariPO} bawaan={bawaan}
+      <FormPenerimaan pemasok={pemasok ?? []} produk={(produk ?? []).map((p) => ({ id: p.id, nama: p.nama, sku: p.sku, tracking: p.tracking, merek: merekAktif(p.product_brands, new Set(dariPO?.items.map((i) => i.brand_id))) }))} bolehHarga={bolehHarga} hariIni={hariIniDi(usaha?.timezone)} suhuMaks={usaha?.suhu_maks_terima_c ?? -18} dariPO={dariPO} bawaan={bawaan}
         lokasi={(lokasi ?? []).map((l) => ({ id: l.id, label: `${l.warehouses?.nama ?? ""} · ${l.kode} ${l.nama}` }))} />
     </div>
   );

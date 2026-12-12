@@ -8,7 +8,7 @@ import type { Status } from "@/lib/aksi/util";
 import { formatTanggal } from "@/lib/format";
 import { konfirmasiPicking } from "./aksi";
 
-export type BarisPick = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight"; qty: number };
+export type BarisPick = { id: string; nama: string; sku: string; merek: string; tracking: "fixed" | "catch_weight"; qty: number };
 export type UsulPick = { order_item_id: string; batch_id: string | null; nomor_batch: string | null; tgl_kedaluwarsa: string | null; location_id: string | null; carton_id: string | null; qty_dasar: number; berat_gram: number; kurang: number };
 type Lama = { aktif: boolean; jumlah: string; berat_text: string; tgl: string; alasan: string };
 const LAMA_AWAL: Lama = { aktif: false, jumlah: "", berat_text: "", tgl: "", alasan: "Stok lama belum diinput" };
@@ -49,12 +49,12 @@ export function FormPicking({ orderId, baris, usul }: { orderId: string; baris: 
         return (
           <Kartu key={b.id} className="p-4">
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold">{b.nama}</h2><span className="text-xs text-muted">{b.sku}</span>
+              <h2 className="text-lg font-semibold">{b.nama}</h2><span className="text-xs text-muted">{b.sku} · Merek {b.merek}</span>
               <span className="ml-auto text-sm tabular-nums">{jumlah} / {b.qty} {satuan}</span>
             </div>
             {kk > 0 && (
               <div className="space-y-3">
-                <Pesan nada="warn">Stok tercatat kurang {kk} {satuan}. Pilih satu sumber stok untuk baris ini.</Pesan>
+                <Pesan nada="warn">Stok merek {b.merek} kurang {kk} {satuan}. Pilih satu sumber stok untuk baris ini.</Pesan>
                 <fieldset className="grid gap-2 sm:grid-cols-2">
                   <legend className="sr-only">Sumber stok untuk kekurangan</legend>
                   <label className="flex cursor-pointer items-start gap-2 rounded-md border border-line p-3 text-sm has-[:checked]:border-accent">
