@@ -6,6 +6,7 @@ import { z } from "zod";
 import { galatJalur, izinkan, teks, type Status } from "@/lib/aksi/util";
 import { bacaBeratKg } from "@/lib/format/berat";
 import { createClient } from "@/lib/supabase/server";
+import type { Json } from "@/lib/supabase/database.types";
 import { beratReturGram, skemaRetur } from "@/lib/validasi/keuangan";
 import { perkiraanBeratGram, skemaOrder, skemaPicking } from "@/lib/validasi/penjualan";
 
@@ -117,8 +118,10 @@ export async function konfirmasiPicking(_prev: Status, form: FormData): Promise<
   if ("error" in izin) return { error: izin.error };
   const p = skemaPicking.safeParse(bacaPayload(form));
   if (!p.success) return { errors: galatJalur(p.error), error: p.error.issues[0]?.message ?? "Ada isian yang perlu diperbaiki." };
+  const idLama = new Set(p.data.lama.map((l) => l.order_item_id));
+  if (p.data.picks.some((k) => idLama.has(k.order_item_id))) return { error: "Satu baris order hanya boleh memakai stok tercatat atau stok lama, tidak keduanya." };
   const errors: Record<string, string> = {};
-  const picks = p.data.picks.map((k, i) => {
+  const picks: Record<string, unknown>[] = p.data.picks.map((k, i) => {
     let berat: number | undefined;
     if (k.berat_text.trim() !== "") {
       const b = bacaBeratKg(k.berat_text);
@@ -127,9 +130,28 @@ export async function konfirmasiPicking(_prev: Status, form: FormData): Promise<
     }
     return { order_item_id: k.order_item_id, batch_id: k.batch_id, location_id: k.location_id ?? undefined, carton_id: k.carton_id ?? undefined, qty_dasar: k.qty_dasar, berat_gram: berat, alasan_ganti_batch: k.alasan_ganti_batch || undefined };
   });
-  if (Object.keys(errors).length) return { errors, error: "Ada berat timbang yang tidak valid." };
+  if (p.data.lama.length) {
+    const ids = [...new Set(p.data.lama.map((l) => l.order_item_id))];
+    const { data: items } = await (await createClient()).from("sales_order_items").select("id, products(tracking)").eq("order_id", p.data.order_id).in("id", ids);
+    const tracking = new Map((items ?? []).map((it) => [it.id, it.products?.tracking]));
+    p.data.lama.forEach((l, i) => {
+      const t = tracking.get(l.order_item_id);
+      if (!t) { errors[`lama.${i}.jumlah`] = "Baris order tidak cocok dengan order ini"; return; }
+      const spec: Record<string, unknown> = { alasan: l.alasan };
+      if (l.tgl_kedaluwarsa) spec.tgl_kedaluwarsa = l.tgl_kedaluwarsa;
+      if (t === "catch_weight") {
+        const b = bacaBeratKg(l.berat_text);
+        if (b.galat || b.gram.length !== 1) { errors[`lama.${i}.berat_text`] = b.galat ?? "Isi perkiraan berat per karton, contoh 10,2"; return; }
+        // Satu karton = satu pick, masing-masing dengan perkiraan berat yang sama.
+        for (let n = 0; n < l.jumlah; n++) picks.push({ order_item_id: l.order_item_id, belum_tercatat: { ...spec, berat_gram: b.gram[0] } });
+      } else {
+        picks.push({ order_item_id: l.order_item_id, belum_tercatat: { ...spec, qty_dasar: l.jumlah } });
+      }
+    });
+  }
+  if (Object.keys(errors).length) return { errors, error: "Ada isian yang tidak valid." };
   const supabase = await createClient();
-  const { data: dn, error } = await supabase.rpc("confirm_picks", { p_order: p.data.order_id, p_picks: picks });
+  const { data: dn, error } = await supabase.rpc("confirm_picks", { p_order: p.data.order_id, p_picks: picks as Json });
   if (error) return { error: sebagaiGalat(error, "Gagal menyimpan picking.") };
   revalidatePath("/penjualan"); revalidatePath("/stok");
   redirect(`/penjualan/order/${p.data.order_id}?sj=${dn}`);
