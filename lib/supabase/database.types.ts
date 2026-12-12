@@ -524,6 +524,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          jenis: string
           nama: string
           updated_at: string
         }
@@ -533,6 +534,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          jenis?: string
           nama: string
           updated_at?: string
         }
@@ -541,6 +543,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          jenis?: string
           nama?: string
           updated_at?: string
         }
@@ -556,9 +559,11 @@ export type Database = {
           created_by: string | null
           id: string
           jumlah: number
+          penerima: string | null
           status: Database["public"]["Enums"]["doc_status"]
           tgl: string
           updated_at: string
+          vehicle_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -570,9 +575,11 @@ export type Database = {
           created_by?: string | null
           id?: string
           jumlah: number
+          penerima?: string | null
           status?: Database["public"]["Enums"]["doc_status"]
           tgl: string
           updated_at?: string
+          vehicle_id?: string | null
         }
         Update: {
           batal_alasan?: string | null
@@ -583,9 +590,11 @@ export type Database = {
           created_by?: string | null
           id?: string
           jumlah?: number
+          penerima?: string | null
           status?: Database["public"]["Enums"]["doc_status"]
           tgl?: string
           updated_at?: string
+          vehicle_id?: string | null
         }
         Relationships: [
           {
@@ -593,6 +602,13 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "expense_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
             referencedColumns: ["id"]
           },
         ]
@@ -2346,6 +2362,37 @@ export type Database = {
             referencedColumns: ["product_id"]
           },
         ]
+      }
+      vehicles: {
+        Row: {
+          aktif: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          nama: string
+          plat: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aktif?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nama: string
+          plat?: string | null
+          updated_at?: string
+        }
+        Update: {
+          aktif?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nama?: string
+          plat?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       warehouses: {
         Row: {
