@@ -10,7 +10,7 @@ export type StatusPengaturan = { ok?: boolean; error?: string; errors?: Record<s
 const TEKS = ["nama_usaha", "alamat", "telp", "npwp", "timezone", "info_pembayaran", "prefix_po", "prefix_penerimaan", "prefix_order",
   "prefix_surat_jalan", "prefix_faktur", "prefix_pembayaran", "prefix_credit_note", "tarif_ppn_persen", "dpp_faktor_pembilang",
   "dpp_faktor_penyebut", "tarif_pph_final_permil", "ambang_umur_kuning_hari", "ambang_umur_merah_hari", "ambang_tunggakan_hari",
-  "suhu_maks_terima_c", "batas_stok_belum_tercatat_rp", "stok_belum_tercatat_sampai"] as const;
+  "suhu_maks_terima_c", "batas_diskon_persen", "batas_stok_belum_tercatat_rp", "stok_belum_tercatat_sampai"] as const;
 
 export async function simpanPengaturan(_prev: StatusPengaturan, form: FormData): Promise<StatusPengaturan> {
   const sesi = await ambilSesi();

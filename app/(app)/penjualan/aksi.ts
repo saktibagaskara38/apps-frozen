@@ -54,12 +54,13 @@ export async function buatOrder(_prev: Status, form: FormData): Promise<Status> 
   const baris = await Promise.all(p.data.items.map(async (it, i) => {
     const pr = peta.get(it.product_id);
     if (!pr) { errors[`items.${i}.product_id`] = "Produk tidak ditemukan"; return null; }
-    const { data: harga } = await supabase.rpc("resolve_price", { p_customer: p.data.customer_id, p_product: it.product_id });
+    const { data: standar } = await supabase.rpc("resolve_price", { p_customer: p.data.customer_id, p_product: it.product_id });
+    const harga = it.harga_ubah != null ? it.harga_ubah : standar;
     if (harga == null) { errors[`items.${i}.product_id`] = `Belum ada harga ${pr.nama} untuk pelanggan ini. Minta admin mengisi daftar harga.`; return null; }
     const b = perkiraanBeratGram(it.berat_kg_text);
     if (b.galat) { errors[`items.${i}.berat_kg_text`] = b.galat; return null; }
     if (pr.pricing_unit === "kg" && b.gram == null) { errors[`items.${i}.berat_kg_text`] = "Isi perkiraan berat total (kg) agar nilai order terhitung"; return null; }
-    return { it, pr, harga: Number(harga), gram: pr.tracking === "catch_weight" ? b.gram : null };
+    return { it, pr, harga: Number(harga), ubah: it.harga_ubah != null && it.harga_ubah !== Number(standar), gram: pr.tracking === "catch_weight" ? b.gram : null };
   }));
   if (Object.keys(errors).length) return { errors, error: "Ada isian yang perlu diperbaiki." };
 
@@ -68,7 +69,7 @@ export async function buatOrder(_prev: Status, form: FormData): Promise<Status> 
     .select("id").single();
   if (error || !order) return { error: sebagaiGalat(error, "Gagal membuat order. Coba lagi.") };
   const { error: e2 } = await supabase.from("sales_order_items").insert(
-    baris.map((b) => ({ order_id: order.id, product_id: b!.it.product_id, qty_dasar: b!.it.qty, pricing_unit: b!.pr.pricing_unit, harga_satuan: b!.harga, estimasi_berat_gram: b!.gram })),
+    baris.map((b) => ({ order_id: order.id, product_id: b!.it.product_id, qty_dasar: b!.it.qty, pricing_unit: b!.pr.pricing_unit, harga_satuan: b!.harga, alasan_harga: b!.ubah ? b!.it.alasan_harga : null, estimasi_berat_gram: b!.gram })),
   );
   if (e2) {
     await supabase.from("sales_orders").update({ status: "batal", batal_alasan: "Gagal menyimpan item" }).eq("id", order.id);

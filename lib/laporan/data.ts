@@ -10,6 +10,7 @@ export const JENIS_LAPORAN = [
   { kode: "kedaluwarsa", nama: "Batch hampir kedaluwarsa", pakaiTanggal: false },
   { kode: "pph", nama: "Rekap PPh final", pakaiTanggal: true },
   { kode: "stok-belum-tercatat", nama: "Stok belum tercatat", pakaiTanggal: true },
+  { kode: "harga-diubah", nama: "Harga diubah", pakaiTanggal: true },
 ] as const;
 export type KodeLaporan = (typeof JENIS_LAPORAN)[number]["kode"];
 export const adalahLaporan = (k: string): k is KodeLaporan => JENIS_LAPORAN.some((j) => j.kode === k);
@@ -148,6 +149,22 @@ export async function bangunLaporan(sb: SupabaseClient, kode: KodeLaporan, dari:
       { kunci: "qty", label: "Jumlah (pack/karton)", tipe: "angka" }, { kunci: "berat_kg", label: "Berat (kg)", tipe: "angka" }, { kunci: "nilai_jual", label: "Nilai jual", tipe: "rupiah" }, { kunci: "hpp", label: "Perkiraan biaya", tipe: "rupiah" }, { kunci: "alasan", label: "Alasan", tipe: "teks" }],
       baris, total: { minggu: "Total", nilai_jual: jumlahkan(baris, "nilai_jual"), hpp: jumlahkan(baris, "hpp") },
       catatan: "Barang yang dijual dari stok yang belum pernah dicatat. Perkiraan biaya memakai HPP rata-rata saat ini (0 bila produk belum pernah dibeli), sehingga laba atas barang ini hanya perkiraan." };
+  }
+
+  if (kode === "harga-diubah") {
+    const data = await ambilSemua<{ harga_satuan: number; harga_standar: number | null; alasan_harga: string; pricing_unit: string; qty_dasar: number; products: { nama: string } | Array<{ nama: string }> | null; sales_orders: { nomor: string | null; tgl: string; status: string; customers: { nama: string } | Array<{ nama: string }> | null } | Array<{ nomor: string | null; tgl: string; status: string; customers: { nama: string } | Array<{ nama: string }> | null }> | null }>((a, b) =>
+      sb.from("sales_order_items").select("harga_satuan, harga_standar, alasan_harga, pricing_unit, qty_dasar, products(nama), sales_orders!inner(nomor, tgl, status, customers(nama))")
+        .not("alasan_harga", "is", null).gte("sales_orders.tgl", dari).lte("sales_orders.tgl", sampai).neq("sales_orders.status", "batal").range(a, b));
+    const satu = <T,>(x: T | T[] | null): T | null => (Array.isArray(x) ? x[0] ?? null : x);
+    const baris = data.map((d) => {
+      const o = satu(d.sales_orders); const pr = satu(d.products); const cu = satu(o?.customers ?? null);
+      const std = d.harga_standar == null ? null : Number(d.harga_standar);
+      return { tgl: o?.tgl ?? null, nomor: o?.nomor ?? "-", pelanggan: cu?.nama ?? "-", produk: pr?.nama ?? "-", satuan: d.pricing_unit, standar: std, jual: Number(d.harga_satuan),
+        selisih_persen: std ? ((Number(d.harga_satuan) - std) * 100) / std : null, alasan: d.alasan_harga };
+    }).sort((x, y) => String(y.tgl).localeCompare(String(x.tgl)));
+    return { judul: "Harga diubah", kolom: [{ kunci: "tgl", label: "Tanggal order", tipe: "tanggal" }, { kunci: "nomor", label: "Order", tipe: "teks" }, { kunci: "pelanggan", label: "Pelanggan", tipe: "teks" }, { kunci: "produk", label: "Produk", tipe: "teks" },
+      { kunci: "satuan", label: "Satuan", tipe: "teks" }, { kunci: "standar", label: "Harga standar", tipe: "rupiah" }, { kunci: "jual", label: "Harga jual", tipe: "rupiah" }, { kunci: "selisih_persen", label: "Selisih", tipe: "persen" }, { kunci: "alasan", label: "Alasan", tipe: "teks" }],
+      baris, catatan: "Baris order yang harga jualnya berbeda dari harga standar (daftar harga atau harga khusus pelanggan). Selisih negatif = diskon." };
   }
 
   // kedaluwarsa

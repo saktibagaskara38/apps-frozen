@@ -19,6 +19,7 @@ export const skemaPengaturan = z
     ambang_umur_kuning_hari: bulat("Ambang kuning", 1, 3650),
     ambang_umur_merah_hari: bulat("Ambang merah", 0, 3650),
     ambang_tunggakan_hari: bulat("Ambang tunggakan", 0, 3650),
+    batas_diskon_persen: bulat("Batas diskon", 0, 100),
     batas_stok_belum_tercatat_rp: bulat("Batas stok belum tercatat", 0, 1_000_000_000_000),
     stok_belum_tercatat_sampai: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid").or(z.literal("")).transform((v) => (v === "" ? null : v)),
     suhu_maks_terima_c: z.coerce.number({ error: "Suhu harus berupa angka" }).min(-60, "Suhu minimal -60").max(10, "Suhu maksimal 10"),

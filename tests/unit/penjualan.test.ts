@@ -62,3 +62,21 @@ describe("picking stok belum tercatat", () => {
     expect(skemaPicking.safeParse({ order_id: id, picks: [{ ...dasar, batch_id: id2 }] }).success).toBe(true);
   });
 });
+
+describe("ubah harga pada order", () => {
+  const item = { product_id: id, qty: 1 };
+  const order = (it: object) => skemaOrder.safeParse({ customer_id: id, tgl: "2026-12-07", items: [{ ...item, ...it }] });
+  it("harga kosong berarti pakai harga standar", () => {
+    const r = order({ harga_ubah: "" });
+    expect(r.success && r.data.items[0]?.harga_ubah).toBeNull();
+  });
+  it("harga lain wajib beralasan minimal 3 karakter", () => {
+    expect(order({ harga_ubah: "95000" }).success).toBe(false);
+    expect(order({ harga_ubah: "95000", alasan_harga: "ab" }).success).toBe(false);
+    const ok = order({ harga_ubah: "95000", alasan_harga: "nego langganan" });
+    expect(ok.success && ok.data.items[0]?.harga_ubah).toBe(95000);
+  });
+  it("menolak harga negatif", () => {
+    expect(order({ harga_ubah: "-1", alasan_harga: "nego langganan" }).success).toBe(false);
+  });
+});

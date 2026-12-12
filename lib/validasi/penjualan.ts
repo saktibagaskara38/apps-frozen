@@ -10,6 +10,11 @@ export const skemaItemOrder = z.object({
   product_id: uuid("Pilih produk"),
   qty: angkaBulat("Jumlah", 1),
   berat_kg_text: z.string().max(20).default(""),
+  /** Harga jual lain per satuan harga (Rp). Kosong = pakai harga standar. */
+  harga_ubah: z.preprocess((v) => (v === "" || v == null ? null : v), angkaBulat("Harga", 0, 1_000_000_000).nullable()).default(null),
+  alasan_harga: z.string().trim().max(300, "Alasan maksimal 300 karakter").default(""),
+}).superRefine((v, ctx) => {
+  if (v.harga_ubah != null && v.alasan_harga.length < 3) ctx.addIssue({ code: "custom", path: ["alasan_harga"], message: "Alasan ubah harga wajib diisi (minimal 3 karakter)" });
 });
 
 export const skemaOrder = z.object({

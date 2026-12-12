@@ -1698,11 +1698,13 @@ export type Database = {
       }
       sales_order_items: {
         Row: {
+          alasan_harga: string | null
           catatan: string | null
           created_at: string
           created_by: string | null
           estimasi_berat_gram: number | null
           harga_satuan: number
+          harga_standar: number | null
           id: string
           order_id: string
           pricing_unit: Database["public"]["Enums"]["pricing_unit_t"]
@@ -1712,11 +1714,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          alasan_harga?: string | null
           catatan?: string | null
           created_at?: string
           created_by?: string | null
           estimasi_berat_gram?: number | null
           harga_satuan: number
+          harga_standar?: number | null
           id?: string
           order_id: string
           pricing_unit: Database["public"]["Enums"]["pricing_unit_t"]
@@ -1725,11 +1729,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          alasan_harga?: string | null
           catatan?: string | null
           created_at?: string
           created_by?: string | null
           estimasi_berat_gram?: number | null
           harga_satuan?: number
+          harga_standar?: number | null
           id?: string
           order_id?: string
           pricing_unit?: Database["public"]["Enums"]["pricing_unit_t"]
@@ -1982,6 +1988,7 @@ export type Database = {
           ambang_tunggakan_hari: number
           ambang_umur_kuning_hari: number
           ambang_umur_merah_hari: number
+          batas_diskon_persen: number
           batas_stok_belum_tercatat_rp: number
           created_at: string
           created_by: string | null
@@ -2015,6 +2022,7 @@ export type Database = {
           ambang_tunggakan_hari?: number
           ambang_umur_kuning_hari?: number
           ambang_umur_merah_hari?: number
+          batas_diskon_persen?: number
           batas_stok_belum_tercatat_rp?: number
           created_at?: string
           created_by?: string | null
@@ -2047,6 +2055,7 @@ export type Database = {
           ambang_tunggakan_hari?: number
           ambang_umur_kuning_hari?: number
           ambang_umur_merah_hari?: number
+          batas_diskon_persen?: number
           batas_stok_belum_tercatat_rp?: number
           created_at?: string
           created_by?: string | null

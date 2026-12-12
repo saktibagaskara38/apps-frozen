@@ -10,7 +10,7 @@ import { formatRupiah } from "@/lib/format";
 import { buatOrder, infoPelanggan, type InfoPelanggan } from "./aksi";
 
 type Produk = { id: string; nama: string; sku: string; tracking: "fixed" | "catch_weight"; pricing_unit: "pack" | "karton" | "kg" };
-type Baris = { product_id: string; qty: string; berat_kg_text: string };
+type Baris = { product_id: string; qty: string; berat_kg_text: string; harga_ubah: string; alasan_harga: string };
 
 export function FormOrder({ pelanggan, proyek, produk, hariIni }: { proyek: Array<{ id: string; customer_id: string; nama: string }>; pelanggan: Array<{ id: string; nama: string }>; produk: Produk[]; hariIni: string }) {
   const [s, aksi] = useActionState<Status, FormData>(buatOrder, {});
@@ -18,7 +18,7 @@ export function FormOrder({ pelanggan, proyek, produk, hariIni }: { proyek: Arra
   const [site, setSite] = useState("");
   const [tgl, setTgl] = useState(hariIni);
   const [catatan, setCatatan] = useState("");
-  const [items, setItems] = useState<Baris[]>([{ product_id: "", qty: "", berat_kg_text: "" }]);
+  const [items, setItems] = useState<Baris[]>([{ product_id: "", qty: "", berat_kg_text: "", harga_ubah: "", alasan_harga: "" }]);
   const [info, setInfo] = useState<InfoPelanggan | null>(null);
   const [memuat, mulai] = useTransition();
   const e = s.errors ?? {};
@@ -32,7 +32,8 @@ export function FormOrder({ pelanggan, proyek, produk, hariIni }: { proyek: Arra
     return () => { batal = true; };
   }, [cust]);
 
-  const hargaDari = (b: Baris) => (info && b.product_id ? info.harga[b.product_id] ?? null : null);
+  const hargaStandar = (b: Baris) => (info && b.product_id ? info.harga[b.product_id] ?? null : null);
+  const hargaDari = (b: Baris) => (b.harga_ubah.trim() !== "" && Number.isFinite(Number(b.harga_ubah)) ? Number(b.harga_ubah) : hargaStandar(b));
   const taksir = (b: Baris, pr?: Produk): number | null => {
     const h = hargaDari(b); const q = Number(b.qty);
     if (!pr || h == null || !q) return null;
@@ -44,7 +45,7 @@ export function FormOrder({ pelanggan, proyek, produk, hariIni }: { proyek: Arra
 
   return (
     <form action={aksi} noValidate className="space-y-4">
-      <input type="hidden" name="payload" value={JSON.stringify({ customer_id: cust, site_id: site, tgl, catatan, items })} />
+      <input type="hidden" name="payload" value={JSON.stringify({ customer_id: cust, site_id: site, tgl, catatan, items: items.map((b) => (b.harga_ubah.trim() !== "" && Number(b.harga_ubah) === hargaStandar(b) ? { ...b, harga_ubah: "", alasan_harga: "" } : b)) })} />
       {s.error && <Pesan nada="crit">{s.error}</Pesan>}
       <Kartu className="p-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -102,6 +103,15 @@ export function FormOrder({ pelanggan, proyek, produk, hariIni }: { proyek: Arra
                 ) : <div className="hidden sm:block" />}
                 <Tombol type="button" varian="polos" aria-label={`Hapus baris ${i + 1}`} disabled={items.length === 1} onClick={() => setItems((x) => x.filter((_, j) => j !== i))}><Trash2 size={18} aria-hidden /></Tombol>
                 {pr && cust && (
+                  <div className="grid gap-3 sm:col-span-4 sm:grid-cols-[10rem_1fr]">
+                    <InputTeks id={`h-${i}`} type="number" inputMode="numeric" label={`Harga lain (Rp / ${pr.pricing_unit})`} value={b.harga_ubah} onChange={(ev) => ubah(i, "harga_ubah", ev.target.value)} error={e[`items.${i}.harga_ubah`]}
+                      hint={hargaStandar(b) != null ? `Standar ${formatRupiah(hargaStandar(b)!)}. Kosongkan bila sama.` : "Belum ada harga standar"} />
+                    {b.harga_ubah.trim() !== "" && Number(b.harga_ubah) !== hargaStandar(b) && (
+                      <InputTeks id={`ah-${i}`} label="Alasan ubah harga (wajib)" value={b.alasan_harga} onChange={(ev) => ubah(i, "alasan_harga", ev.target.value)} error={e[`items.${i}.alasan_harga`]} hint="Contoh: nego pelanggan langganan, harga proyek" />
+                    )}
+                  </div>
+                )}
+                {pr && cust && (
                   <p className="text-sm sm:col-span-4">
                     {h == null ? <span className="text-crit">Belum ada harga untuk pelanggan ini</span> : <>Harga {formatRupiah(h)} / {pr.pricing_unit}{sub != null && <> · perkiraan <span className="font-medium tabular-nums">{formatRupiah(sub)}</span></>}</>}
                   </p>
@@ -110,7 +120,7 @@ export function FormOrder({ pelanggan, proyek, produk, hariIni }: { proyek: Arra
             );
           })}
         </ul>
-        <Tombol type="button" varian="sekunder" className="mt-3" onClick={() => setItems((a) => [...a, { product_id: "", qty: "", berat_kg_text: "" }])}><Plus size={16} aria-hidden /> Tambah barang</Tombol>
+        <Tombol type="button" varian="sekunder" className="mt-3" onClick={() => setItems((a) => [...a, { product_id: "", qty: "", berat_kg_text: "", harga_ubah: "", alasan_harga: "" }])}><Plus size={16} aria-hidden /> Tambah barang</Tombol>
       </Kartu>
       {lewatLimit && <Pesan nada="warn">Order ini melewati limit kredit pelanggan. Tetap bisa dikirim, tetapi menunggu persetujuan admin atau owner.</Pesan>}
       {info && info.terlambatMaks > 0 && <Pesan nada="warn">Pelanggan punya faktur terlambat {info.terlambatMaks} hari.</Pesan>}

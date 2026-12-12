@@ -71,6 +71,7 @@ export function FormPengaturan({ awal }: { awal: Baris }) {
         {t("ambang_umur_kuning_hari", "Ambang kuning (hari sebelum kedaluwarsa)", { type: "number" })}
         {t("ambang_umur_merah_hari", "Ambang merah (hari sebelum kedaluwarsa)", { type: "number" })}
         {t("ambang_tunggakan_hari", "Ambang tunggakan (hari lewat jatuh tempo)", { type: "number" })}
+        {t("batas_diskon_persen", "Batas diskon tanpa persetujuan (%)", { type: "number", hint: "Order sales dengan harga di bawah standar lebih dari ini menunggu persetujuan admin atau owner." })}
         {t("batas_stok_belum_tercatat_rp", "Batas nilai stok belum tercatat per picking untuk gudang (Rp)", { type: "number", hint: "Di atas nilai jual ini, admin atau owner yang harus mengonfirmasi. 0 = gudang tidak boleh." })}
         {t("stok_belum_tercatat_sampai", "Masa peralihan stok belum tercatat sampai", { type: "date", hint: "Kosong = tanpa batas akhir. Setelah tanggal ini pilihan tidak muncul." })}
         <div className="sm:col-span-2">{t("info_pembayaran", "Info pembayaran di faktur", { hint: "Contoh: nama bank dan atas nama. Jangan isi data yang tidak ingin tercetak." })}</div>
