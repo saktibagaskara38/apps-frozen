@@ -115,6 +115,8 @@ export async function konfirmasiPicking(_prev: Status, form: FormData): Promise<
   if ("error" in izin) return { error: izin.error };
   const p = skemaPicking.safeParse(bacaPayload(form));
   if (!p.success) return { errors: galatJalur(p.error), error: p.error.issues[0]?.message ?? "Ada isian yang perlu diperbaiki." };
+  const idLama = new Set(p.data.lama.map((l) => l.order_item_id));
+  if (p.data.picks.some((k) => idLama.has(k.order_item_id))) return { error: "Satu baris order hanya boleh memakai stok tercatat atau stok lama, tidak keduanya." };
   const errors: Record<string, string> = {};
   const picks: Record<string, unknown>[] = p.data.picks.map((k, i) => {
     let berat: number | undefined;
